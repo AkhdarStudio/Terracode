@@ -1,0 +1,73 @@
+# Terracode Engineering Roadmap
+
+> Track implementation in phases. Check items only after they are implemented and verified; keep blocked work unchecked and note the blocker. Read `.arena/TERRACODE_SKILL.md` before starting each task.
+
+## Phase 1: Core Foundation, Theme Engine & Basic Editor
+
+### Project foundation
+- [ ] Create `Cargo.toml` with compatible stable versions of `eframe`, `egui`, `egui_extras` (including deliberate SVG/image support), `syntect`, and `rfd`; reserve `portable-pty` for Phase 3 unless an earlier, justified need appears.
+- [ ] Confirm the Rust toolchain and target platforms, establish a minimal native application entry point in `src/main.rs`, and verify the window launches.
+- [ ] Create `src/app.rs` for application state, lifecycle, and top-level layout composition.
+- [ ] Keep the requested module boundaries in `src/theme.rs`, `src/explorer.rs`, `src/editor.rs`, `src/search.rs`, and `src/terminal.rs`; add only the modules needed for this phase and avoid premature terminal implementation.
+
+### Theme engine and brand integration
+- [ ] Implement `src/theme.rs` with the full Warm Dark (default) and Warm Light token palettes from `.arena/TERRACODE_SKILL.md`.
+- [ ] Configure `egui::Visuals` for both modes, including 1px subtle borders, consistent 6px–8px corner radii, control states, readable text, and visible focus states.
+- [ ] Define a custom `syntect` theme using the approved light/dark warm syntax palettes for keywords/types, strings, functions/identifiers, and comments.
+- [ ] Add theme switching and ensure all panels and controls use centralized theme tokens rather than hard-coded UI colors.
+- [ ] Load and embed/reference the four official SVGs from `assets/branding/` using a supported `egui_extras` SVG route; preserve aspect ratio and choose marks appropriate to each surface.
+- [ ] Show the correct logo in the top header and the contained light logo on the Welcome screen; verify readability against both themes.
+
+### Workspace explorer
+- [ ] Implement `src/explorer.rs` with native folder selection through `rfd` and a workspace root model.
+- [ ] Build a navigable file tree with expandable folders, selection feedback, and useful empty/error states.
+- [ ] Make directory traversal lazy-loading so folders are read only when expanded; handle inaccessible paths without crashing.
+- [ ] Open a selected file in the editor and prevent unsupported/binary files from being treated as editable text without warning.
+
+### Editor, tabs, and status
+- [ ] Implement `src/editor.rs` with multiple open document tabs and a clear active-tab state.
+- [ ] Display line numbers and syntax highlighting while keeping source text readable and selection/cursor behavior correct.
+- [ ] Track document dirty state and show an unsaved dot (`•`) on modified tabs; clear it only after a successful save.
+- [ ] Implement `Ctrl+S` saving, including Save As for untitled documents, error feedback, and safe handling of file encoding/newline behavior.
+- [ ] Add a bottom status bar with current line/column (`Ln`, `Col`), encoding, and detected/selected language.
+- [ ] Wire explorer, editor, tab, status bar, header, and Welcome screen through `src/app.rs` without collapsing module boundaries.
+
+### Phase gate
+- [ ] Run `cargo fmt --check` and `cargo check`; fix all errors and warnings introduced by this phase.
+- [ ] Manually smoke-test launch, both themes, SVG rendering, folder selection, lazy expansion, opening files, tabs, dirty state, saving, and status updates.
+- [ ] Review behavior and visual tokens against `.arena/TERRACODE_SKILL.md`, update this roadmap, and record any platform limitations.
+
+## Phase 2: Productivity & Search
+
+- [ ] Implement in-file Find (`Ctrl+F`) in `src/search.rs`, including next/previous navigation, match count, and clear empty/no-match states.
+- [ ] Add Replace (`Ctrl+H`) with replace-one and replace-all actions that preserve document dirty-state tracking.
+- [ ] Render search matches with a warm terracotta highlight that remains legible in both themes and does not obscure the selection/caret.
+- [ ] Implement a Quick File Switcher (`Ctrl+P`) that fuzzy-searches known workspace files and opens the selected result in a tab.
+- [ ] Keep quick switching responsive on larger workspaces; avoid blocking the UI thread during expensive traversal/search work.
+- [ ] Add editor auto-closing for paired brackets and quotes, with correct handling of selections, backspace, and existing closing characters.
+- [ ] Add smart indentation for new lines and closing braces; preserve indentation predictably on paste and undo.
+- [ ] Verify keyboard shortcuts do not conflict with native text editing or platform conventions; provide discoverable labels/help.
+- [ ] Run `cargo fmt --check` and `cargo check`; smoke-test search, replace, switcher, bracket pairing, and indentation before checking off the phase.
+
+## Phase 3: Integrated Terminal & Workspace Tools
+
+- [ ] Design the terminal panel lifecycle, session model, resize behavior, and platform support before starting a PTY process.
+- [ ] Implement `src/terminal.rs` using `portable-pty`; launch a shell safely, propagate resize/input/output, and terminate child processes cleanly when sessions close.
+- [ ] Add a collapsible bottom Terminal panel toggled by `Ctrl+\``; ensure it coexists with the status bar and does not steal editor focus unexpectedly.
+- [ ] Style terminal background, foreground, selection, and caret with Terracode's approved warm dark/light tokens; keep terminal text monospace.
+- [ ] Handle PTY startup failures, missing shells, process exit, and unsupported platforms with user-visible messages instead of panics.
+- [ ] Add global workspace text search (`Ctrl+Shift+F`) in the left sidebar, with file filters, match navigation, and useful result context.
+- [ ] Keep workspace search cancellable and responsive; exclude generated/build directories such as `/target/` from default traversal.
+- [ ] Run `cargo fmt --check` and `cargo check`; smoke-test terminal launch/input/resize/exit and workspace search before checking off the phase.
+
+## Phase 4: Polish, Settings & Packaging
+
+- [ ] Define a versioned settings model and persist user preferences safely (last opened folder, font size, active theme).
+- [ ] Restore preferences on launch, validate stored values, and degrade gracefully if settings are missing, corrupt, or inaccessible.
+- [ ] Add controls for font size and active theme; persist changes and verify the editor, explorer, dialogs, and terminal reflect them consistently.
+- [ ] Bundle the custom window icon using the official brand assets; preserve correct platform-specific formats and test light/dark suitability.
+- [ ] Review accessibility, keyboard-only navigation, contrast, focus visibility, empty states, error messages, and unsaved-change protection.
+- [ ] Audit startup time, memory use, redraw behavior, and workspace responsiveness; optimize release profile only where measurements justify it.
+- [ ] Document build/run/package steps and supported platforms; verify clean builds from a fresh checkout.
+- [ ] Run `cargo fmt --check`, `cargo check`, relevant tests, and release builds for supported targets; record any unavailable targets or toolchain blockers.
+- [ ] Final review against `.arena/TERRACODE_SKILL.md`; mark only verified tasks complete and document remaining work.
