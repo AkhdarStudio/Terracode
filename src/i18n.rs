@@ -222,7 +222,12 @@ pub fn format(language: Language, key: Text, values: &[(&str, &str)]) -> String 
     let rendered = values
         .iter()
         .fold(text(language, key).to_owned(), |message, (name, value)| {
-            message.replace(&format!("{{{name}}}"), value)
+            let value = if language.is_rtl() {
+                format!("\u{202A}{value}\u{202C}")
+            } else {
+                (*value).to_owned()
+            };
+            message.replace(&format!("{{{name}}}"), &value)
         });
     shape_text(language, &rendered)
 }
