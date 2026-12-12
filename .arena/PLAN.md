@@ -2,7 +2,7 @@
 
 > Track implementation in phases. Check items only after they are implemented and verified; keep blocked work unchecked and note the blocker. Read `.arena/TERRACODE_SKILL.md` before starting each task.
 >
-> **Phase 1 progress:** Core source files are implemented and rustfmt-formatted. GitHub Actions run [48947140463](https://github.com/AkhdarStudio/Terracode/actions/runs/48947140463) passed `cargo check` and `cargo fmt --check` on commit `02e8a0d`. The local sandbox still lacks `cargo`, `rustc`, and `rustfmt`; native launch and interactive/visual smoke tests remain pending, so Phase 1 is not fully complete.
+> **Phase 1 progress:** Core source files are implemented and rustfmt-formatted. GitHub Actions run [48947244556](https://github.com/AkhdarStudio/Terracode/actions/runs/48947244556) passed `cargo check` and `cargo fmt --check` on commit `2338375`. The local sandbox still lacks `cargo`, `rustc`, and `rustfmt`; native launch and interactive/visual smoke tests remain pending, so Phase 1 is not fully complete.
 
 ## Phase 1: Core Foundation, Theme Engine & Basic Editor
 
@@ -37,7 +37,7 @@
 - [x] Wire explorer, editor, tab, status bar, header, and Welcome screen through `src/app.rs` without collapsing module boundaries.
 
 ### Phase gate
-- [x] Run `cargo fmt --check` and `cargo check`; fix all errors and warnings introduced by this phase (GitHub Actions run `48947140463` passed both).
+- [x] Run `cargo fmt --check` and `cargo check`; fix all errors and warnings introduced by this phase (GitHub Actions run `48947244556` passed both).
 - [ ] Manually smoke-test launch, both themes, SVG rendering, folder selection, lazy expansion, opening files, tabs, dirty state, saving, and status updates.
 - [ ] Review behavior and visual tokens against `.arena/TERRACODE_SKILL.md`, update this roadmap, and record any platform limitations.
 
