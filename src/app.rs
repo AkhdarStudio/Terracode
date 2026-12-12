@@ -8,6 +8,8 @@ use crate::i18n::{self, Language, Text};
 use crate::search::QuickFileSwitcher;
 use crate::theme::{ThemeMode, ThemeSystem};
 
+const HEADER_LOGO: &[u8] = include_bytes!("../assets/branding/brackets-logo-light-cream.svg");
+
 pub struct TerracodeApp {
     theme: ThemeSystem,
     explorer: Explorer,
@@ -18,14 +20,14 @@ pub struct TerracodeApp {
     command_palette_open: bool,
     command_palette_query: String,
     command_palette_focus: bool,
+    explorer_visible: bool,
 }
 
 impl TerracodeApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         egui_extras::install_image_loaders(&cc.egui_ctx);
         i18n::install_fonts(&cc.egui_ctx);
-        let mut theme = ThemeSystem::new();
-        theme.mode = ThemeMode::WarmLight;
+        let theme = ThemeSystem::new();
         theme.apply(&cc.egui_ctx);
         Self {
             theme,
@@ -37,6 +39,7 @@ impl TerracodeApp {
             command_palette_open: true,
             command_palette_query: String::new(),
             command_palette_focus: true,
+            explorer_visible: true,
         }
     }
 
@@ -67,7 +70,7 @@ impl TerracodeApp {
 
     fn show_header(&mut self, ctx: &egui::Context) {
         let palette = self.theme.palette();
-        let mut should_open_workspace = false;
+        let mut toggle_explorer = false;
         let mut toggle_theme = false;
         let mut toggle_language = false;
         let mut toggle_palette = false;
@@ -79,16 +82,14 @@ impl TerracodeApp {
             .show(ctx, |ui| {
                 ui.spacing_mut().button_padding = egui::vec2(5.0, 2.0);
                 ui.with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
-                    for color in [
-                        egui::Color32::from_rgb(0xFF, 0x5F, 0x57),
-                        egui::Color32::from_rgb(0xFE, 0xBC, 0x2E),
-                        egui::Color32::from_rgb(0x28, 0xC8, 0x40),
-                    ] {
+                    for color in [palette.accent, palette.text, palette.muted] {
                         let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
                         ui.painter().circle_filled(rect.center(), 6.0, color);
                         ui.add_space(8.0);
                     }
-                    ui.add_space(10.0);
+                    ui.add_space(8.0);
+                    ui.add(egui::Image::from_bytes("bytes://terracode/title-mark.svg", HEADER_LOGO).fit_to_exact_size(egui::vec2(20.0, 20.0)));
+                    ui.label(RichText::new(i18n::tr(self.language, Text::AppTitle)).size(12.0).strong().color(palette.text));
                     ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                         let theme_icon = if self.theme.mode.is_dark() { "sun" } else { "moon" };
                         let theme_label = if self.theme.mode.is_dark() { i18n::tr(self.language, Text::ThemeLight) } else { i18n::tr(self.language, Text::ThemeDark) };
@@ -99,7 +100,7 @@ impl TerracodeApp {
                             toggle_language = true;
                         }
                         if crate::icons::button(ui, "panel-left", &i18n::tr(self.language, Text::Explorer), palette.muted, 15.0).clicked() {
-                            should_open_workspace = true;
+                            toggle_explorer = true;
                         }
                         if crate::icons::button(ui, "search", &i18n::tr(self.language, Text::QuickOpen), palette.muted, 15.0).clicked() {
                             open_files = true;
@@ -111,7 +112,7 @@ impl TerracodeApp {
                 });
             });
 
-        if should_open_workspace { self.choose_workspace(); }
+        if toggle_explorer { self.explorer_visible = !self.explorer_visible; }
         if open_files { self.quick_switcher.open(self.explorer.root_path().map(PathBuf::from)); }
         if toggle_palette {
             self.command_palette_open = !self.command_palette_open;
@@ -127,7 +128,7 @@ impl TerracodeApp {
 
     fn show_activity_rail(&mut self, ctx: &egui::Context) {
         let palette = self.theme.palette();
-        let mut open_workspace = false;
+        let mut toggle_explorer = false;
         let mut quick_open = false;
         egui::SidePanel::left("terracode-activity-rail")
             .exact_width(44.0)
@@ -135,7 +136,7 @@ impl TerracodeApp {
             .frame(egui::Frame::new().fill(palette.top_bar).stroke(Stroke::new(1.0_f32, palette.border)).inner_margin(egui::Margin::symmetric(4, 8)))
             .show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
-                    if crate::icons::button(ui, "folder-open", &i18n::tr(self.language, Text::Explorer), palette.accent, 19.0).clicked() { open_workspace = true; }
+                    if crate::icons::button(ui, "folder-open", &i18n::tr(self.language, Text::Explorer), palette.accent, 19.0).clicked() { toggle_explorer = true; }
                     ui.add_space(8.0);
                     if crate::icons::button(ui, "search", &i18n::tr(self.language, Text::QuickOpen), palette.muted, 19.0).clicked() { quick_open = true; }
                     ui.add_space(7.0);
@@ -149,7 +150,7 @@ impl TerracodeApp {
                     });
                 });
             });
-        if open_workspace { self.choose_workspace(); }
+        if toggle_explorer { self.explorer_visible = !self.explorer_visible; }
         if quick_open { self.quick_switcher.open(self.explorer.root_path().map(PathBuf::from)); }
     }
 
@@ -169,16 +170,13 @@ impl TerracodeApp {
                     .inner_margin(egui::Margin::symmetric(9, 8)),
             )
             .show(ctx, |ui| {
-                ui.with_layout(self.language.layout(Align::Center), |ui| {
-                    ui.label(
-                        RichText::new(i18n::tr(self.language, Text::Explorer))
-                        .size(11.0)
-                        .strong()
-                        .color(palette.muted),
-                    );
-                    if crate::icons::button(ui, "ellipsis", &i18n::tr(self.language, Text::OpenFolder), palette.muted, 16.0).clicked() {
-                        should_open_workspace = true;
-                    }
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new(i18n::tr(self.language, Text::Explorer)).size(11.0).strong().color(palette.muted));
+                    ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                        if crate::icons::button(ui, "ellipsis", &i18n::tr(self.language, Text::OpenFolder), palette.muted, 16.0).clicked() {
+                            should_open_workspace = true;
+                        }
+                    });
                 });
                 ui.add_space(8.0);
                     egui::ScrollArea::vertical()
@@ -315,13 +313,7 @@ class CodiconInspectorPanel {
             .frame(egui::Frame::new().fill(palette.canvas).stroke(Stroke::new(1.0_f32, palette.border)).inner_margin(egui::Margin::symmetric(7, 8)))
             .show(ctx, |ui| {
                 ui.add_space(4.0);
-                let colors = [
-                    egui::Color32::from_rgb(0x66, 0x99, 0x66),
-                    egui::Color32::from_rgb(0x3B, 0x78, 0xB5),
-                    egui::Color32::from_rgb(0xA3, 0x5A, 0xA6),
-                    egui::Color32::from_rgb(0xC5, 0x86, 0x2A),
-                    palette.muted,
-                ];
+                let colors = [palette.accent, palette.text, palette.muted, palette.border, palette.elevated];
                 for line in 0..110 {
                     let (rect, _) = ui.allocate_exact_size(egui::vec2(ui.available_width() - 7.0, 3.0), egui::Sense::hover());
                     let width = (19 + ((line * 31 + line * line * 7) % 70)) as f32;
@@ -336,8 +328,8 @@ class CodiconInspectorPanel {
                     ui.min_rect().min + egui::vec2(0.0, 108.0),
                     egui::vec2(ui.available_width() - 2.0, 62.0),
                 );
-                ui.painter().rect_filled(viewport, 0.0, egui::Color32::from_rgba_unmultiplied(0x90, 0xA4, 0xC4, 28));
-                ui.painter().rect_stroke(viewport, 0.0, Stroke::new(1.0_f32, egui::Color32::from_rgb(0xD0, 0xD0, 0xD0)), egui::StrokeKind::Inside);
+                ui.painter().rect_filled(viewport, 0.0, palette.accent.linear_multiply(0.16));
+                ui.painter().rect_stroke(viewport, 0.0, Stroke::new(1.0_f32, palette.border), egui::StrokeKind::Inside);
             });
     }
 
@@ -358,7 +350,7 @@ class CodiconInspectorPanel {
                     }
                     ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                         crate::icons::button(ui, "ellipsis", &i18n::tr(self.language, Text::MoreCommands), palette.muted, 14.0);
-                        crate::icons::button(ui, "x", &i18n::tr(self.language, Text::CloseFind), palette.muted, 13.0);
+                        crate::icons::button(ui, "x", &i18n::tr(self.language, Text::ClosePanel), palette.muted, 13.0);
                     });
                 });
                 ui.separator();
@@ -381,14 +373,14 @@ class CodiconInspectorPanel {
         }
         let palette = self.theme.palette();
         let commands = [
-            (Text::GoToFileCommand, "⌘  P", false),
-            (Text::ShowRunCommands, "⇧  ⌘  P", true),
-            (Text::SearchForText, "⇧  ⌘  F", false),
-            (Text::OpenQuickChat, "⇧  ⌥  ⌘  L", false),
-            (Text::GoToSymbol, "⇧  ⌘  O", false),
-            (Text::StartDebugging, "F5", false),
-            (Text::RunTask, "⌘  ⇧  B", false),
-            (Text::MoreCommands, "?", false),
+            (Text::GoToFileCommand, Text::GoToFileHotkey, false),
+            (Text::ShowRunCommands, Text::ShowRunCommandsHotkey, true),
+            (Text::SearchForText, Text::SearchForTextHotkey, false),
+            (Text::OpenQuickChat, Text::OpenQuickChatHotkey, false),
+            (Text::GoToSymbol, Text::GoToSymbolHotkey, false),
+            (Text::StartDebugging, Text::StartDebuggingHotkey, false),
+            (Text::RunTask, Text::RunTaskHotkey, false),
+            (Text::MoreCommands, Text::MoreCommandsHotkey, false),
         ];
         let query = self.command_palette_query.to_lowercase();
         egui::Area::new(egui::Id::new("terracode-command-palette"))
@@ -411,10 +403,10 @@ class CodiconInspectorPanel {
                             self.command_palette_focus = false;
                         }
                         ui.add_space(3.0);
-                        for (index, (key, hotkey, has_submenu)) in commands.into_iter().enumerate() {
+                        for (index, (key, hotkey_key, has_submenu)) in commands.into_iter().enumerate() {
                             if !i18n::text(self.language, key).to_lowercase().contains(&query) { continue; }
                             egui::Frame::new()
-                                .fill(if index == 0 { egui::Color32::from_rgb(0xE8, 0xED, 0xF7) } else { egui::Color32::TRANSPARENT })
+                                .fill(if index == 0 { palette.accent.linear_multiply(0.20) } else { egui::Color32::TRANSPARENT })
                                 .inner_margin(egui::Margin::symmetric(5, 0))
                                 .show(ui, |ui| {
                                     ui.set_min_width(552.0);
@@ -423,7 +415,7 @@ class CodiconInspectorPanel {
                                         ui.add_sized([390.0, 22.0], egui::Label::new(RichText::new(label).size(12.0).color(palette.text)));
                                         if has_submenu { ui.add(crate::icons::image("chevron-right", palette.muted, 12.0)); }
                                         ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                                            ui.label(RichText::new(hotkey).small().color(palette.muted));
+                                            ui.label(RichText::new(i18n::tr(self.language, hotkey_key)).small().color(palette.muted));
                                         });
                                     });
                                 });
@@ -502,9 +494,11 @@ impl eframe::App for TerracodeApp {
 
         self.show_header(ctx);
         self.show_status_bar(ctx);
-        self.show_bottom_panel(ctx);
         self.show_activity_rail(ctx);
-        self.show_explorer(ctx);
+        if self.explorer_visible {
+            self.show_explorer(ctx);
+        }
+        self.show_bottom_panel(ctx);
         self.show_minimap(ctx);
 
         let palette = self.theme.palette();
@@ -571,7 +565,7 @@ fn show_demo_explorer(ui: &mut egui::Ui, language: Language, palette: crate::the
                 ui.painter().rect_filled(
                     response.rect,
                     2.0,
-                    egui::Color32::from_rgb(0xE5, 0xEA, 0xF5),
+                    palette.accent.linear_multiply(0.20),
                 );
                 ui.painter().text(
                     response.rect.left_center() + egui::vec2(2.0, 0.0),
