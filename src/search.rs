@@ -566,13 +566,35 @@ fn fuzzy_score(path: &Path, root: Option<&Path>, query: &str) -> Option<i64> {
 
 #[cfg(test)]
 mod tests {
-    use super::{find_matches, fuzzy_score};
+    use super::{collect_files, find_matches, fuzzy_score, FindReplace};
+    use std::fs;
     use std::path::Path;
 
     #[test]
     fn find_matches_tracks_utf8_byte_ranges_and_case_sensitivity() {
         assert_eq!(find_matches("café Café", "Café", false), vec![0..5, 6..11]);
         assert_eq!(find_matches("café Café", "Café", true), vec![6..11]);
+    }
+
+    #[test]
+    fn find_replace_navigates_and_handles_single_and_all_replacements() {
+        let mut source = "cat cat".to_owned();
+        let mut find = FindReplace {
+            query: "cat".to_owned(),
+            replacement: "dog".to_owned(),
+            matches: find_matches(&source, "cat", false),
+            current: Some(0),
+            ..Default::default()
+        };
+        find.step_next();
+        assert_eq!(find.current, Some(1));
+        find.step_previous();
+        assert_eq!(find.current, Some(0));
+        assert!(find.replace_current(&mut source));
+        assert_eq!(source, "dog cat");
+        find.recompute(&source);
+        assert!(find.replace_all(&mut source));
+        assert_eq!(source, "dog dog");
     }
 
     #[test]
@@ -583,5 +605,27 @@ mod tests {
         assert!(scattered.is_some());
         assert!(prefix.unwrap() < scattered.unwrap());
         assert_eq!(fuzzy_score(Path::new("src/main.rs"), None, "xyz"), None);
+    }
+
+    #[test]
+    fn file_index_skips_git_and_target_directories() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+
+        let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("terracode-index-{}-{stamp}", std::process::id()));
+        fs::create_dir_all(root.join("src")).unwrap();
+        fs::create_dir_all(root.join(".git")).unwrap();
+        fs::create_dir_all(root.join("target")).unwrap();
+        fs::write(root.join("README.md"), "readme").unwrap();
+        fs::write(root.join("src/main.rs"), "fn main() {}").unwrap();
+        fs::write(root.join(".git/config"), "git").unwrap();
+        fs::write(root.join("target/output"), "build").unwrap();
+
+        let files = collect_files(&root, 100);
+        assert!(files.contains(&root.join("README.md")));
+        assert!(files.contains(&root.join("src/main.rs")));
+        assert!(!files.iter().any(|path| path.starts_with(root.join(".git"))));
+        assert!(!files.iter().any(|path| path.starts_with(root.join("target"))));
+        fs::remove_dir_all(root).unwrap();
     }
 }
