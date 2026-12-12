@@ -1,0 +1,13 @@
+[package]
+name = "terracode"
+version = "0.1.0"
+edition = "2021"
+description = "A fast, lightweight native code editor with a warm minimalist aesthetic"
+license = "Apache-2.0"
+publish = false
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+egui_extras = { version = "0.31", default-features = false, features = ["svg"] }
+syntect = "5.2"
+rfd = "0.15"

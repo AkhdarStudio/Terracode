@@ -1,6 +1,8 @@
 # Terracode Engineering Roadmap
 
 > Track implementation in phases. Check items only after they are implemented and verified; keep blocked work unchecked and note the blocker. Read `.arena/TERRACODE_SKILL.md` before starting each task.
+>
+> **Phase 1 progress:** Core source files and the manifest have been drafted. Validation is blocked in this workspace because `cargo`, `rustc`, and `rustfmt` are not installed. Build, format, launch, and visual checks remain unchecked; do not treat Phase 1 as verified until these pass in a Rust-enabled environment.
 
 ## Phase 1: Core Foundation, Theme Engine & Basic Editor
 
@@ -8,15 +10,16 @@
 - [ ] Create `Cargo.toml` with compatible stable versions of `eframe`, `egui`, `egui_extras` (including deliberate SVG/image support), `syntect`, and `rfd`; reserve `portable-pty` for Phase 3 unless an earlier, justified need appears.
 - [ ] Confirm the Rust toolchain and target platforms, establish a minimal native application entry point in `src/main.rs`, and verify the window launches.
 - [ ] Create `src/app.rs` for application state, lifecycle, and top-level layout composition.
-- [ ] Keep the requested module boundaries in `src/theme.rs`, `src/explorer.rs`, `src/editor.rs`, `src/search.rs`, and `src/terminal.rs`; add only the modules needed for this phase and avoid premature terminal implementation.
+- [ ] Establish the Phase 1 module boundaries in `src/theme.rs`, `src/explorer.rs`, and `src/editor.rs`; reserve `src/search.rs` and `src/terminal.rs` for their planned phases.
 
 ### Theme engine and brand integration
 - [ ] Implement `src/theme.rs` with the full Warm Dark (default) and Warm Light token palettes from `.arena/TERRACODE_SKILL.md`.
 - [ ] Configure `egui::Visuals` for both modes, including 1px subtle borders, consistent 6px–8px corner radii, control states, readable text, and visible focus states.
 - [ ] Define a custom `syntect` theme using the approved light/dark warm syntax palettes for keywords/types, strings, functions/identifiers, and comments.
 - [ ] Add theme switching and ensure all panels and controls use centralized theme tokens rather than hard-coded UI colors.
-- [ ] Load and embed/reference the four official SVGs from `assets/branding/` using a supported `egui_extras` SVG route; preserve aspect ratio and choose marks appropriate to each surface.
-- [ ] Show the correct logo in the top header and the contained light logo on the Welcome screen; verify readability against both themes.
+- [ ] Load and embed/reference the official SVG marks needed for the header and Welcome screen from `assets/branding/` using the `egui_extras` SVG loader; preserve aspect ratio and choose marks appropriate to each surface.
+- [ ] Wire the appropriate logo into the top header and the contained light logo into the Welcome screen.
+- [ ] Visually verify logo readability against both themes (blocked: native app cannot be launched without the Rust toolchain).
 
 ### Workspace explorer
 - [ ] Implement `src/explorer.rs` with native folder selection through `rfd` and a workspace root model.
