@@ -325,18 +325,18 @@ settings:
       selection: "#DFD0BA"
   - scope: "comment"
     settings:
-      foreground: "#7A8470"
+      foreground: "#5E6B54"
       font_style: italic
-  - scope: "keyword, storage, storage.type"
+  - scope: "keyword, storage, storage.type, entity.name.type, support.type"
     settings:
-      foreground: "#DD7556"
+      foreground: "#B84A27"
   - scope: "string, constant.character"
     settings:
-      foreground: "#C88A4B"
-  - scope: "entity.name.function, support.function, variable.function"
+      foreground: "#9E5B18"
+  - scope: "entity.name.function, support.function, variable.function, variable, entity.name"
     settings:
-      foreground: "#4A6B82"
-  - scope: "entity.name.type, support.type"
+      foreground: "#2B547E"
+  - scope: "punctuation, meta.delimiter"
     settings:
-      foreground: "#DD7556"
+      foreground: "#221D1A"
 "##;

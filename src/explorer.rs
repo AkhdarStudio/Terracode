@@ -76,7 +76,7 @@ impl Explorer {
                 );
             });
         }
-        ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+        ui.vertical(|ui| {
             if let Some(children) = root.children.as_mut() {
                 for child in children {
                     if let Some(path) = show_node(ui, child, &mut self.selected, language) {
