@@ -178,10 +178,7 @@ fn create_file(
 }
 
 #[tauri::command]
-fn search_workspace(
-    state: State<'_, AppState>,
-    query: String,
-) -> Result<Vec<SearchMatch>, String> {
+fn search_workspace(state: State<'_, AppState>, query: String) -> Result<Vec<SearchMatch>, String> {
     let query = query.trim().to_lowercase();
     if query.is_empty() {
         return Ok(Vec::new());
@@ -232,7 +229,10 @@ fn start_terminal(
         .master
         .take_writer()
         .map_err(|error| format!("Could not connect to terminal input: {error}"))?;
-    let id = format!("terminal-{}", NEXT_TERMINAL_ID.fetch_add(1, Ordering::Relaxed));
+    let id = format!(
+        "terminal-{}",
+        NEXT_TERMINAL_ID.fetch_add(1, Ordering::Relaxed)
+    );
     let session = TerminalSession {
         master: pair.master,
         writer,
@@ -389,11 +389,18 @@ fn search_directory(
         };
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().into_owned();
-        if entry.file_type().map(|kind| kind.is_symlink()).unwrap_or(true) {
+        if entry
+            .file_type()
+            .map(|kind| kind.is_symlink())
+            .unwrap_or(true)
+        {
             continue;
         }
         if path.is_dir() {
-            if !matches!(name.as_str(), ".git" | "target" | "node_modules" | "dist" | ".next") {
+            if !matches!(
+                name.as_str(),
+                ".git" | "target" | "node_modules" | "dist" | ".next"
+            ) {
                 search_directory(root, &path, query, results)?;
             }
             continue;
