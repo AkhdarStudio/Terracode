@@ -75,6 +75,14 @@ jobs:
         run: cargo fmt
         continue-on-error: true
 
+      - name: Report formatter changes
+        if: always()
+        run: |
+          if ! git diff --quiet -- src; then
+            patch=$(git diff --binary -- src | base64 -w0)
+            echo "::notice title=Rust formatter patch::$patch"
+          fi
+
       - name: Check formatting
         if: always()
         run: cargo fmt --check
