@@ -20,6 +20,11 @@ pub fn image(name: &'static str, tint: Color32, size: f32) -> egui::Image<'stati
         "command" => include_bytes!("../assets/icons/command.svg"),
         "arrow-up" => include_bytes!("../assets/icons/arrow-up.svg"),
         "arrow-down" => include_bytes!("../assets/icons/arrow-down.svg"),
+        "ellipsis" => include_bytes!("../assets/icons/ellipsis.svg"),
+        "git-branch" => include_bytes!("../assets/icons/git-branch.svg"),
+        "bug" => include_bytes!("../assets/icons/bug.svg"),
+        "blocks" => include_bytes!("../assets/icons/blocks.svg"),
+        "settings" => include_bytes!("../assets/icons/settings.svg"),
         _ => include_bytes!("../assets/icons/code-xml.svg"),
     };
     let color = format!("#{:02x}{:02x}{:02x}", tint.r(), tint.g(), tint.b());

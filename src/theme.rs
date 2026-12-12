@@ -60,14 +60,14 @@ impl Palette {
                 accent: Self::TERRACOTTA,
             },
             ThemeMode::WarmLight => Self {
-                canvas: Color32::from_rgb(0xFA, 0xF6, 0xF0),
-                panel: Self::WARM_CREAM,
-                top_bar: Color32::from_rgb(0xED, 0xE0, 0xCC),
-                elevated: Color32::from_rgb(0xEF, 0xE7, 0xD8),
-                border: Color32::from_rgb(0xDF, 0xD0, 0xBA),
-                text: Self::WARM_DARK_CHARCOAL,
-                muted: Color32::from_rgb(0x6E, 0x62, 0x59),
-                accent: Self::TERRACOTTA,
+                canvas: Color32::from_rgb(0xFF, 0xFF, 0xFF),
+                panel: Color32::from_rgb(0xF3, 0xF3, 0xF3),
+                top_bar: Color32::from_rgb(0xF8, 0xF8, 0xF8),
+                elevated: Color32::from_rgb(0xFF, 0xFF, 0xFF),
+                border: Color32::from_rgb(0xE5, 0xE5, 0xE5),
+                text: Color32::from_rgb(0x24, 0x24, 0x24),
+                muted: Color32::from_rgb(0x61, 0x61, 0x61),
+                accent: Color32::from_rgb(0x00, 0x7A, 0xCC),
             },
         }
     }

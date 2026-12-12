@@ -12,6 +12,7 @@ fn main() -> eframe::Result<()> {
     let viewport = eframe::egui::ViewportBuilder::default()
         .with_inner_size([1280.0, 820.0])
         .with_min_inner_size([900.0, 600.0])
+        .with_decorations(false)
         .with_title(i18n::tr(i18n::Language::English, i18n::Text::AppTitle));
     let viewport = if let Ok(icon) = icon {
         viewport.with_icon(eframe::egui::IconData {
