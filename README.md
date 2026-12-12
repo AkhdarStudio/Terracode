@@ -8,11 +8,6 @@
   <h1>Terracode</h1>
 
   <p>A fast, lightweight native code editor built in Rust with a warm minimalist aesthetic.</p>
-
-  <p>
-    <a href="https://www.rust-lang.org/"><img alt="Rust" src="https://shields.io/badge/Rust-native-DD7556?style=flat-square&logo=rust&logoColor=F5EAD8"></a>
-    <a href="LICENSE"><img alt="Apache-2.0 License" src="https://shields.io/badge/License-Apache--2.0-221D1A?style=flat-square&logo=apache&logoColor=F5EAD8"></a>
-  </p>
 </div>
 
 ## Overview & Philosophy
@@ -20,6 +15,11 @@
 Terracode is designed to make long coding sessions feel more comfortable. Its eye-conscious interface pairs a warm, paper-like light theme with a carefully balanced dark theme, avoiding the harshness of stark white and pure black. Built in Rust, Terracode aims to deliver a fast, lightweight native editing experience.
 
 ## Brand Color Palette
+
+<div align="center">
+  <a href="https://www.rust-lang.org/"><img alt="Rust" src="https://shields.io/badge/Rust-native-DD7556?style=flat&logo=rust&logoColor=F5EAD8"></a>
+  <a href="LICENSE"><img alt="Apache-2.0 License" src="https://shields.io/badge/License-Apache--2.0-221D1A?style=flat&logo=apache&logoColor=F5EAD8"></a>
+</div>
 
 | Swatch | Color | Name | UI role |
 | --- | --- | --- | --- |
