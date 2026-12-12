@@ -125,6 +125,10 @@ Keep functions cohesive and module APIs explicit. Avoid placing all application 
 7. Do not add colors outside the approved tokens without documenting and approving them here first.
 8. Update the roadmap and relevant documentation whenever implementation or architectural decisions change.
 
-## 7. Definition of Done (per phase)
+## 7. Licensing
+
+Terracode is source-available under the AkhdarStudio End User License Agreement in the root `LICENSE` file; it is **not** licensed under Apache-2.0 or an open-source license. The EULA permits use of official AkhdarStudio releases for personal, educational, or commercial software development, and local source viewing/compilation for personal or educational use. Redistribution, public or private distribution of derivatives, and unauthorized use of the Terracode/AkhdarStudio names or branding are prohibited without prior written permission. The root `LICENSE` is the authoritative text; refer to it for the complete terms.
+
+## 8. Definition of Done (per phase)
 
 A phase is complete only when its planned behavior is implemented, its changes are reviewed for consistency with this specification, `cargo check` passes cleanly (or an unavailable toolchain is explicitly documented), and the corresponding checklist items in `.arena/PLAN.md` are updated.

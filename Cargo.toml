@@ -3,7 +3,7 @@ name = "terracode"
 version = "0.1.0"
 edition = "2021"
 description = "A fast, lightweight native code editor with a warm minimalist aesthetic"
-license = "Apache-2.0"
+license-file = "LICENSE"
 publish = false
 
 [dependencies]

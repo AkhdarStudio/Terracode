@@ -11,7 +11,7 @@
 
   <p>
     <a href="https://www.rust-lang.org/"><img alt="Rust" src="https://shields.io/badge/Rust-native-DD7556?style=flat&logo=rust&logoColor=F5EAD8"></a>
-    <a href="LICENSE"><img alt="Apache-2.0 License" src="https://shields.io/badge/License-Apache--2.0-221D1A?style=flat&logo=apache&logoColor=F5EAD8"></a>
+    <a href="LICENSE"><img alt="AkhdarStudio EULA (Source-Available)" src="https://shields.io/badge/License-AkhdarStudio_EULA-DD7556?style=flat&logoColor=F5EAD8"></a>
   </p>
 </div>
 
@@ -36,4 +36,4 @@ Terracode is designed to make long coding sessions feel more comfortable. Its ey
 
 ## License
 
-Terracode is distributed under the Apache License 2.0. Copyright © AkhdarStudio.
+Terracode is licensed under the AkhdarStudio EULA (Source-Available). See LICENSE for details.
