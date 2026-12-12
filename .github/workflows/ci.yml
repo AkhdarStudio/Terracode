@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Tauri Linux build dependencies
         run: |
@@ -33,7 +33,7 @@ jobs:
             pkg-config
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -53,7 +53,22 @@ jobs:
         run: npm run build
 
       - name: Check Rust workspace
-        run: cargo check --workspace --all-targets
+        shell: bash
+        run: |
+          set +e
+          cargo check --workspace --all-targets 2>&1 | tee "$RUNNER_TEMP/cargo-check.log"
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 80 "$RUNNER_TEMP/cargo-check.log" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=cargo check diagnostics::$details"
+            {
+              echo '### cargo check diagnostics'
+              echo '```text'
+              tail -n 160 "$RUNNER_TEMP/cargo-check.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$result"
 
       - name: Run Rust tests
         run: cargo test --workspace
@@ -66,10 +81,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -87,7 +102,19 @@ jobs:
         run: npm run build
 
       - name: Build Tauri Windows release
-        run: cargo build --release --manifest-path src-tauri/Cargo.toml
+        shell: pwsh
+        run: |
+          cargo build --release --manifest-path src-tauri/Cargo.toml 2>&1 | Tee-Object -FilePath "$env:RUNNER_TEMP\cargo-build.log"
+          $result = $LASTEXITCODE
+          if ($result -ne 0) {
+            $details = ((Get-Content "$env:RUNNER_TEMP\cargo-build.log" -Tail 80) -join "`n").Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+            Write-Output "::error title=Windows release build diagnostics::$details"
+            "### Windows release build diagnostics" | Out-File -Append "$env:GITHUB_STEP_SUMMARY"
+            '```text' | Out-File -Append "$env:GITHUB_STEP_SUMMARY"
+            Get-Content "$env:RUNNER_TEMP\cargo-build.log" -Tail 160 | Out-File -Append "$env:GITHUB_STEP_SUMMARY"
+            '```' | Out-File -Append "$env:GITHUB_STEP_SUMMARY"
+            exit $result
+          }
 
       - name: Upload Windows release artifact
         uses: actions/upload-artifact@v4
