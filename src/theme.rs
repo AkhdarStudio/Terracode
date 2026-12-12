@@ -114,8 +114,8 @@ impl ThemeSystem {
         visuals.code_bg_color = palette.elevated;
         visuals.hyperlink_color = palette.accent;
         visuals.selection.bg_fill = palette.accent.linear_multiply(0.35);
-        visuals.selection.stroke = Stroke::new(1.0, palette.accent);
-        visuals.window_stroke = Stroke::new(1.0, palette.border);
+        visuals.selection.stroke = Stroke::new(1.0_f32, palette.accent);
+        visuals.window_stroke = Stroke::new(1.0_f32, palette.border);
 
         let rounding = egui::CornerRadius::same(7);
         for widget in [
@@ -126,8 +126,8 @@ impl ThemeSystem {
             &mut visuals.widgets.open,
         ] {
             widget.corner_radius = rounding;
-            widget.bg_stroke = Stroke::new(1.0, palette.border);
-            widget.fg_stroke = Stroke::new(1.0, palette.text);
+            widget.bg_stroke = Stroke::new(1.0_f32, palette.border);
+            widget.fg_stroke = Stroke::new(1.0_f32, palette.text);
         }
         visuals.widgets.noninteractive.bg_fill = palette.panel;
         visuals.widgets.inactive.bg_fill = palette.elevated;

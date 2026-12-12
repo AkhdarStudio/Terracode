@@ -173,7 +173,7 @@ impl Editor {
                             font_id.clone(),
                             wrap_width,
                         );
-                        ui.fonts_mut(|fonts| fonts.layout_job(job))
+                        ui.fonts(|fonts| fonts.layout_job(job))
                     };
                     let output = egui::TextEdit::multiline(text)
                         .font(TextStyle::Monospace)
@@ -211,7 +211,7 @@ impl Editor {
 
         egui::Frame::new()
             .fill(palette.top_bar)
-            .stroke(egui::Stroke::new(1.0, palette.border))
+            .stroke(egui::Stroke::new(1.0_f32, palette.border))
             .inner_margin(egui::Margin::symmetric(8, 6))
             .show(ui, |ui| {
                 ui.horizontal(|ui| {

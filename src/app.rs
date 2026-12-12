@@ -61,7 +61,7 @@ impl TerracodeApp {
             .frame(
                 egui::Frame::new()
                     .fill(palette.top_bar)
-                    .stroke(Stroke::new(1.0, palette.border))
+                    .stroke(Stroke::new(1.0_f32, palette.border))
                     .inner_margin(egui::Margin::same(10)),
             )
             .show(ctx, |ui| {
@@ -128,7 +128,7 @@ impl TerracodeApp {
             .frame(
                 egui::Frame::new()
                     .fill(palette.panel)
-                    .stroke(Stroke::new(1.0, palette.border))
+                    .stroke(Stroke::new(1.0_f32, palette.border))
                     .inner_margin(egui::Margin::same(10)),
             )
             .show(ctx, |ui| {
@@ -195,7 +195,7 @@ impl TerracodeApp {
             .frame(
                 egui::Frame::new()
                     .fill(palette.top_bar)
-                    .stroke(Stroke::new(1.0, palette.border))
+                    .stroke(Stroke::new(1.0_f32, palette.border))
                     .inner_margin(egui::Margin::symmetric(10, 6)),
             )
             .show(ctx, |ui| {

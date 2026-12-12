@@ -55,10 +55,11 @@ jobs:
       - name: Check Rust build
         run: |
           set +e
-          cargo check 2>&1 | tee /tmp/cargo-check.log
+          export CARGO_TERM_COLOR=never
+          cargo check --message-format=short 2>&1 | tee /tmp/cargo-check.log
           result=${PIPESTATUS[0]}
           if [ "$result" -ne 0 ]; then
-            details=$(tail -n 100 /tmp/cargo-check.log | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            details=$(grep -E 'error|warning|help:' /tmp/cargo-check.log | tail -n 80 | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
             echo "::error title=Cargo check diagnostics::$details"
             {
               echo '### cargo check diagnostics'
