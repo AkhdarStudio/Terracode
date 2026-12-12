@@ -53,12 +53,26 @@ jobs:
             ${{ runner.os }}-cargo-
 
       - name: Check Rust build
-        run: cargo check
+        run: |
+          set +e
+          cargo check 2>&1 | tee /tmp/cargo-check.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            {
+              echo '### cargo check diagnostics'
+              echo '```text'
+              tail -n 200 /tmp/cargo-check.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$result"
 
       - name: Apply Rust formatting in the CI workspace
+        if: always()
         run: cargo fmt
         continue-on-error: true
 
       - name: Check formatting
+        if: always()
         run: cargo fmt --check
         continue-on-error: true
