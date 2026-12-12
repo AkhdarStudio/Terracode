@@ -82,7 +82,8 @@ Syntax colors must remain distinguishable from each theme's canvas and from one 
 
 ## 4. UI Geometry & Typography
 
-- Use generous, consistent padding; prioritize a calm hierarchy over dense chrome.
+- Follow `.arena/UI_DESIGN_SKILL.md` for IDE-specific spatial design: keep the code canvas dominant (at least 70% of the usable width), use a compact 36px unified tab/toolbar row, a 40px activity rail, 22px–24px explorer rows, and a 24px status bar. Do not add a duplicate branded title strip or decorative card framing.
+- Use generous, consistent padding only where it protects a clear hierarchy; preserve screen space for code.
 - Prefer ultra-subtle **1px** borders using the relevant theme's border token.
 - Use soft rounded corners in the **6px–8px** range for buttons, tabs, inputs, and similar controls. Keep the system consistent across widgets.
 - Keep panel and toolbar geometry aligned. Avoid gratuitous separators, shadows, gradients, or animation.
@@ -119,7 +120,7 @@ Use localized dictionaries for every user-facing label, hint, accessibility name
 
 ## 6. Engineering & Agent Rules
 
-1. **Read this file before starting any Terracode task.** Treat it as the source of truth for identity, colors, architecture, and implementation constraints.
+1. **Read this file and `.arena/UI_DESIGN_SKILL.md` before any Terracode UI task.** Treat them as the source of truth for identity, colors, architecture, and desktop spatial design.
 2. Read `.arena/PLAN.md` alongside this skill. Keep it current: check off completed work as each phase progresses, and record blockers or scope changes rather than silently skipping them.
 3. Work only in the current repository branch. Do not create Rust source files before the user authorizes implementation; planning/documentation work is separate from coding.
 4. Make changes in small, reviewable increments. Run `npm ci` and `npm run build` for frontend changes, plus `cargo check --workspace --all-targets`, `cargo test --workspace`, and `cargo fmt --all --check` for Rust changes. If a toolchain or target platform is unavailable, state that plainly; never claim a check passed when it was not run.

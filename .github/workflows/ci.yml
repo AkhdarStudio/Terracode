@@ -126,7 +126,7 @@ jobs:
           }
 
       - name: Upload Windows release artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: terracode-windows-release
           path: target/release/terracode.exe

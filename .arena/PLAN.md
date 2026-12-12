@@ -19,8 +19,8 @@
 - [x] Add the third-party license notice clarifying that the AkhdarStudio EULA does not replace upstream component/font licenses.
 - [x] Build the UI locally with `npm run build` (Vite/TypeScript succeeded).
 - [x] Keep `README.md`, `LICENSE`, existing branding/font assets, and `.arena/` documentation in place.
-- [ ] Run Rust `cargo check`, `cargo test`, and `cargo fmt --check` in CI; local sandbox has no Cargo/Rust toolchain.
-- [ ] Build and upload the Windows Tauri release artifact in CI.
+- [x] Run Rust `cargo check`, `cargo test`, and `cargo fmt --check` in GitHub Actions run [48969880188](https://github.com/AkhdarStudio/Terracode/actions/runs/48969880188); all passed (local sandbox has no Cargo/Rust toolchain).
+- [x] Build and upload the Windows Tauri release artifact in CI run [48969880188](https://github.com/AkhdarStudio/Terracode/actions/runs/48969880188).
 - [ ] Smoke-test native Tauri runtime, workspace/file operations, keyboard shortcuts, Arabic RTL, and PTY on supported platforms.
 
 ## Phase 2: Release readiness

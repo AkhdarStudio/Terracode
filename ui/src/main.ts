@@ -44,6 +44,7 @@ interface MonacoWorkerEnvironment {
 const messages = {
   en: {
     openFolder: 'Open folder', openWorkspace: 'Open a workspace', workspace: 'Workspace', noFolder: 'No folder open',
+    explorer: 'Explorer', search: 'Search', openFiles: 'Open files', tools: 'Workspace tools', codeEditor: 'Code editor',
     searchWorkspace: 'Search workspace', ready: 'Ready', welcomeEyebrow: 'A calm space to build',
     welcomeTitle: 'Make room for good ideas.', welcomeCopy: 'Open a workspace to explore, edit, and search your files.',
     openFolderHint: 'to open a folder', terminal: 'Terminal', terminalIdle: 'Not running', newTerminal: 'New terminal',
@@ -57,6 +58,7 @@ const messages = {
   },
   ar: {
     openFolder: 'فتح مجلد', openWorkspace: 'افتح مساحة عمل', workspace: 'مساحة العمل', noFolder: 'لا يوجد مجلد مفتوح',
+    explorer: 'المستكشف', search: 'بحث', openFiles: 'الملفات المفتوحة', tools: 'أدوات مساحة العمل', codeEditor: 'محرر الشيفرة',
     searchWorkspace: 'ابحث في مساحة العمل', ready: 'جاهز', welcomeEyebrow: 'مساحة هادئة للإنجاز',
     welcomeTitle: 'اترك مساحة للأفكار الجيدة.', welcomeCopy: 'افتح مساحة عمل لاستعراض ملفاتك وتحريرها والبحث فيها.',
     openFolderHint: 'لفتح مجلد', terminal: 'الطرفية', terminalIdle: 'غير مشغّلة', newTerminal: 'طرفية جديدة',
@@ -196,6 +198,10 @@ function applyLocalization(): void {
     const key = element.dataset.i18nTitle as MessageKey;
     element.title = text(key);
   });
+  document.querySelectorAll<HTMLElement>('[data-i18n-aria-label]').forEach((element) => {
+    const key = element.dataset.i18nAriaLabel as MessageKey;
+    element.setAttribute('aria-label', text(key));
+  });
   document.querySelectorAll<HTMLInputElement>('[data-i18n-placeholder]').forEach((element) => {
     const key = element.dataset.i18nPlaceholder as MessageKey;
     element.placeholder = text(key);
@@ -205,6 +211,9 @@ function applyLocalization(): void {
   $('#open-folder').setAttribute('aria-label', text('openFolder'));
   $('#new-file').setAttribute('aria-label', language === 'ar' ? 'ملف جديد' : 'New file');
   $('#theme-toggle').setAttribute('aria-label', language === 'ar' ? 'تبديل المظهر' : 'Switch theme');
+  $('#explorer-toggle').setAttribute('aria-label', text('explorer'));
+  $('#search-toggle').setAttribute('aria-label', text('search'));
+  $('#activity-terminal').setAttribute('aria-label', text('terminal'));
   searchInput.placeholder = text('searchPlaceholder');
   if (!workspace) workspaceName.textContent = text('noFolder');
   if (!terminalSessionId) terminalStatus.textContent = text('terminalIdle');
@@ -586,6 +595,27 @@ $('#theme-toggle').addEventListener('click', () => {
   applyTheme();
 });
 $('#terminal-toggle').addEventListener('click', () => { void toggleTerminal(); });
+$('#activity-terminal').addEventListener('click', () => { void toggleTerminal(); });
+$('#explorer-toggle').addEventListener('click', () => {
+  const sidebar = $('#sidebar');
+  const layout = $('.workspace-layout');
+  const collapsed = sidebar.classList.toggle('is-collapsed');
+  layout.classList.toggle('is-sidebar-collapsed', collapsed);
+  $('#explorer-toggle').setAttribute('aria-expanded', String(!collapsed));
+  $('#explorer-toggle').classList.toggle('is-active', !collapsed);
+  $('#search-toggle').classList.remove('is-active');
+  editor.layout();
+});
+$('#search-toggle').addEventListener('click', () => {
+  const sidebar = $('#sidebar');
+  sidebar.classList.remove('is-collapsed');
+  $('.workspace-layout').classList.remove('is-sidebar-collapsed');
+  $('#explorer-toggle').setAttribute('aria-expanded', 'true');
+  $('#explorer-toggle').classList.add('is-active');
+  $('#search-toggle').classList.add('is-active');
+  searchInput.focus();
+  editor.layout();
+});
 $('#terminal-close').addEventListener('click', () => { void closeTerminal(); });
 $('#terminal-new').addEventListener('click', () => { void closeTerminal().then(() => { terminalPanel.classList.remove('is-hidden'); return ensureTerminal(); }); });
 
