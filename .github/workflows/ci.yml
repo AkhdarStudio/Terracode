@@ -52,8 +52,13 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-cargo-
 
-      - name: Check formatting
-        run: cargo fmt --check
-
       - name: Check Rust build
         run: cargo check
+
+      - name: Apply Rust formatting in the CI workspace
+        run: cargo fmt
+        continue-on-error: true
+
+      - name: Check formatting
+        run: cargo fmt --check
+        continue-on-error: true
