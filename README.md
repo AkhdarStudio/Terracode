@@ -10,8 +10,8 @@
   <p>A fast, lightweight native code editor built in Rust with a warm minimalist aesthetic.</p>
 
   <p>
-    <a href="https://www.rust-lang.org/"><img alt="Rust" src="https://shields.io/badge/Rust-native-DD7556?style=flat-square&logo=rust&logoColor=F5EAD8"></a>
-    <a href="LICENSE"><img alt="Apache-2.0 License" src="https://shields.io/badge/License-Apache--2.0-221D1A?style=flat-square&logo=apache&logoColor=F5EAD8"></a>
+    <a href="https://www.rust-lang.org/"><img alt="Rust" src="https://shields.io/badge/Rust-native-DD7556?style=flat&logo=rust&logoColor=F5EAD8"></a>
+    <a href="LICENSE"><img alt="Apache-2.0 License" src="https://shields.io/badge/License-Apache--2.0-221D1A?style=flat&logo=apache&logoColor=F5EAD8"></a>
   </p>
 </div>
 
@@ -21,11 +21,11 @@ Terracode is designed to make long coding sessions feel more comfortable. Its ey
 
 ## Brand Color Palette
 
-| Swatch | Color | Name | UI role |
-| --- | --- | --- | --- |
-| <img src="https://placehold.co/18x18/DD7556/DD7556.png" alt="Terracotta swatch" width="18" height="18" style="border-radius: 4px;"> | `#DD7556` | Terracotta | Primary accent for highlights, active controls, and interactive states |
-| <img src="https://placehold.co/18x18/F5EAD8/F5EAD8.png" alt="Warm Cream swatch" width="18" height="18" style="border-radius: 4px;"> | `#F5EAD8` | Warm Cream | Light-theme canvas, panels, and warm neutral surfaces |
-| <img src="https://placehold.co/18x18/221D1A/221D1A.png" alt="Warm Dark Charcoal swatch" width="18" height="18" style="border-radius: 4px;"> | `#221D1A` | Warm Dark Charcoal | Dark-theme canvas, panels, and high-contrast text |
+| Swatch / Color | Name | UI role |
+| --- | --- | --- |
+| <img src="https://placehold.co/18x18/DD7556/DD7556.png" alt="Terracotta swatch" width="18" height="18" style="border-radius: 4px;">&nbsp; `#DD7556` | Terracotta | Primary accent for highlights, active controls, and interactive states |
+| <img src="https://placehold.co/18x18/F5EAD8/F5EAD8.png" alt="Warm Cream swatch" width="18" height="18" style="border-radius: 4px;">&nbsp; `#F5EAD8` | Warm Cream | Light-theme canvas, panels, and warm neutral surfaces |
+| <img src="https://placehold.co/18x18/221D1A/221D1A.png" alt="Warm Dark Charcoal swatch" width="18" height="18" style="border-radius: 4px;">&nbsp; `#221D1A` | Warm Dark Charcoal | Dark-theme canvas, panels, and high-contrast text |
 
 ## Roadmap & Features
 
