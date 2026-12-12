@@ -74,7 +74,16 @@ jobs:
         run: cargo test --workspace
 
       - name: Check Rust formatting
-        run: cargo fmt --all --check
+        shell: bash
+        run: |
+          set +e
+          cargo fmt --all --check 2>&1 | tee "$RUNNER_TEMP/rustfmt.log"
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            details=$(tail -n 200 "$RUNNER_TEMP/rustfmt.log" | sed -e 's/%/%25/g' -e 's/\r/%0D/g' -e ':a;N;$!ba;s/\n/%0A/g')
+            echo "::error title=rustfmt diff::$details"
+          fi
+          exit "$result"
 
   windows-release:
     name: Windows release binary
