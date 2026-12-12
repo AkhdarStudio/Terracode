@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#221D1A" />
+    <title>Terracode</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar" data-tauri-drag-region>
+        <div class="brand" data-tauri-drag-region>
+          <img src="../assets/branding/brackets-logo-light-transparent.svg" alt="" class="brand-mark" />
+          <span class="brand-name">Terracode</span>
+        </div>
+        <div class="topbar-actions" data-tauri-drag-region="false">
+          <button id="open-folder" class="toolbar-button primary" type="button" data-i18n="openFolder">Open folder</button>
+          <button id="new-file" class="icon-button" type="button" aria-label="New file" title="New file">＋</button>
+          <button id="theme-toggle" class="icon-button" type="button" aria-label="Switch theme" title="Switch theme">◐</button>
+          <button id="language-toggle" class="language-button" type="button" aria-label="Switch language">عربي</button>
+        </div>
+      </header>
+      <main class="workspace-layout">
+        <aside id="sidebar" class="sidebar" aria-label="Workspace">
+          <div class="sidebar-heading">
+            <div>
+              <span class="eyebrow" data-i18n="workspace">Workspace</span>
+              <strong id="workspace-name" class="workspace-name" data-i18n="noFolder">No folder open</strong>
+            </div>
+            <button id="refresh-tree" class="quiet-button" type="button" data-i18n-title="refresh" title="Refresh">↻</button>
+          </div>
+          <label class="search-field">
+            <span class="visually-hidden" data-i18n="searchWorkspace">Search workspace</span>
+            <span class="search-glyph" aria-hidden="true">⌕</span>
+            <input id="workspace-search" type="search" data-i18n-placeholder="searchWorkspace" placeholder="Search workspace" autocomplete="off" />
+          </label>
+          <div id="tree" class="file-tree" role="tree"></div>
+          <div class="sidebar-footer">
+            <span class="status-dot"></span>
+            <span data-i18n="ready">Ready</span>
+          </div>
+        </aside>
+        <section class="editor-column">
+          <nav id="tabs" class="tab-strip" aria-label="Open files"></nav>
+          <div class="editor-stage">
+            <div id="welcome" class="welcome-screen">
+              <img class="welcome-mark" src="../assets/branding/brackets-logo-light-cream.svg" alt="Terracode" />
+              <p class="eyebrow" data-i18n="welcomeEyebrow">A calm space to build</p>
+              <h1 data-i18n="welcomeTitle">Make room for good ideas.</h1>
+              <p class="welcome-copy" data-i18n="welcomeCopy">Open a workspace to explore, edit, and search your files.</p>
+              <button id="welcome-open-folder" class="toolbar-button primary" type="button" data-i18n="openWorkspace">Open a workspace</button>
+              <div class="shortcut-hint"><kbd>Ctrl</kbd><span>+</span><kbd>O</kbd><span data-i18n="openFolderHint">to open a folder</span></div>
+            </div>
+            <div id="monaco-host" class="monaco-host" dir="ltr" aria-label="Code editor"></div>
+          </div>
+          <section id="terminal-panel" class="terminal-panel is-hidden" aria-label="Terminal">
+            <div class="terminal-heading">
+              <div class="terminal-heading-left">
+                <strong data-i18n="terminal">Terminal</strong>
+                <span id="terminal-status" class="terminal-status" data-i18n="terminalIdle">Not running</span>
+              </div>
+              <div class="terminal-actions">
+                <button id="terminal-new" class="quiet-button" type="button" data-i18n-title="newTerminal" title="New terminal">＋</button>
+                <button id="terminal-close" class="quiet-button" type="button" data-i18n-title="close" title="Close terminal">×</button>
+              </div>
+            </div>
+            <div id="terminal-host" class="terminal-host" dir="ltr"></div>
+          </section>
+          <footer class="statusbar">
+            <div class="status-left"><span id="file-language" data-i18n="plainText">Plain Text</span><span id="workspace-status" data-i18n="noWorkspace">No workspace</span></div>
+            <div class="status-right"><span id="cursor-status">Ln 1, Col 1</span><button id="terminal-toggle" class="status-action" type="button"><span aria-hidden="true">⌁</span><span data-i18n="terminal">Terminal</span></button></div>
+          </footer>
+        </section>
+      </main>
+      <div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

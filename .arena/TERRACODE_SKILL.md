@@ -8,7 +8,7 @@
 
 - **Product name:** Terracode
 - **Publisher:** AkhdarStudio
-- **Concept:** A fast, lightweight, native desktop code editor built in Rust. Its layout and productivity model take inspiration from VS Code, while its visual language is a warm, paper-like, minimalist interface inspired by the calm cream and dark-charcoal qualities of Claude's UI.
+- **Concept:** A native desktop code editor with a Rust backend on Tauri v2 and a modern web frontend powered by Monaco Editor. Its layout and productivity model take inspiration from VS Code, while its visual language is a warm, paper-like, minimalist interface inspired by the calm cream and dark-charcoal qualities of Claude's UI.
 - **User promise:** Keep the editor responsive and focused, with familiar coding workflows and a comfortable visual environment for long sessions. Eye comfort is a design objective; do not claim medical prevention or treatment of eye strain.
 - **Design principles:**
   1. **Native speed first.** Keep startup and interaction lightweight; avoid unnecessary background work and heavyweight UI layers.
@@ -72,10 +72,11 @@ The hex values below are canonical. **Never drift, approximate, or silently repl
 
 | Syntax role | Light theme | Dark theme |
 | --- | --- | --- |
-| Keywords and types | Terracotta `#DD7556` | Terracotta `#DD7556` |
-| Strings | Warm Amber `#C88A4B` | Warm Amber `#E0A96D` |
-| Functions and identifiers | Soft Slate `#4A6B82` | Soft Slate `#9BB7D4` |
-| Comments | Muted Olive `#7A8470` | Muted Olive `#7C8574` |
+| Keywords and types | Deep Terracotta `#B84A27` | Terracotta `#DD7556` |
+| Strings | Rich Amber `#9E5B18` | Warm Amber `#E0A96D` |
+| Functions and identifiers | Deep Slate Blue `#2B547E` | Soft Slate `#9BB7D4` |
+| Comments | Muted Olive `#5E6B54` | Muted Olive `#7C8574` |
+| Plain text and punctuation | Warm Dark Charcoal `#221D1A` | Warm Cream `#F5EAD8` |
 
 Syntax colors must remain distinguishable from each theme's canvas and from one another. If contrast is inadequate in actual rendering, report the issue and propose a deliberate token revision here; do not introduce an undocumented substitute.
 
@@ -88,49 +89,50 @@ Syntax colors must remain distinguishable from each theme's canvas and from one 
 - Use clean monospace typography for source code and terminal output. UI labels may use a readable system sans-serif; keep sizing and hierarchy consistent.
 - Preserve keyboard focus visibility and readable contrast in both themes. Do not communicate errors, selection, or state by color alone.
 
-## 5. Rust Stack & Architecture
+## 5. Tauri + Web Architecture
 
-### 5.1 Required Crates
+### 5.1 Runtime stack
 
-- `eframe` and `egui` — native application shell and immediate-mode UI.
-- `egui_extras` — supplementary widgets and SVG/image support, with required features enabled deliberately.
-- `syntect` — source syntax parsing and highlighting with Terracode's custom warm palettes.
-- `rfd` — native file and folder dialogs.
-- `portable-pty` — future integrated terminal backend; introduce and wire it in the terminal phase, not as a reason to block the initial editor.
+- **Tauri v2 + Rust** in `src-tauri/` — native application lifecycle, safe workspace commands, OS dialogs, and PTY management.
+- **Monaco Editor** in `ui/` — bundled editor engine with line numbers, minimap, multi-cursor editing, language-aware highlighting, and built-in Find/Replace (`Ctrl+F` / `Ctrl+H`). Keep the code editor strictly LTR in both UI languages.
+- **Vite + TypeScript** — small frontend build pipeline; avoid unnecessary frameworks and runtime dependencies.
+- **xterm.js + portable-pty** — terminal emulator in the UI, backed by a real native PTY session in Rust.
+- **Tauri plugins** — `tauri-plugin-dialog` for native folder picking and `tauri-plugin-fs` where frontend file APIs are deliberately needed. Workspace reads/writes should go through validated Rust commands.
 
-Select mutually compatible crate versions when implementation begins. Prefer stable releases compatible with the installed Rust toolchain; validate actual feature names and platform constraints rather than guessing. Keep dependencies purposeful and document any addition or replacement.
+Keep crate and npm versions compatible and committed via lockfiles. Build the frontend before embedding it in the native binary. Linux CI must install Tauri's WebKit/GTK development dependencies; Windows CI must produce a release `.exe` using the system WebView2 runtime.
 
-### 5.2 Required Module Boundaries
+### 5.2 Boundaries and commands
 
-Keep application responsibilities in these modules as the project grows:
+- `src-tauri/src/main.rs` — Tauri builder, application state, IPC command registration, workspace file operations, search, and PTY session lifecycle.
+- `src-tauri/tauri.conf.json` — window properties, embedded frontend, CSP, and official app icon.
+- `src-tauri/capabilities/` — least-privilege permissions for the main window.
+- `ui/src/main.ts` — bilingual UI composition, document tabs, Monaco lifecycle, native command calls, and terminal event wiring.
+- `ui/src/styles.css` — brand tokens, light/dark mode, responsive layout, and RTL/LTR rules.
+- `ui/index.html` — accessible semantic application shell and official brand marks.
+- `ui/package.json` — frontend tooling and bundled runtime dependencies.
 
-- `src/main.rs` — process entry point and native application launch.
-- `src/app.rs` — application state, top-level composition, lifecycle, and cross-panel coordination.
-- `src/theme.rs` — canonical color tokens, light/dark visuals, syntax themes, and theme switching.
-- `src/explorer.rs` — workspace tree, file selection, and lazy-loading behavior.
-- `src/editor.rs` — open documents, tabs, editing, syntax presentation, dirty state, and save behavior.
-- `src/search.rs` — in-file find/replace, quick file switching, and workspace text search UI/state.
-- `src/i18n.rs` — supported languages, localized UI strings, formatting helpers, and language-specific layout/font support.
-- `src/terminal.rs` — terminal panel and PTY integration, implemented in its planned phase.
+The Rust IPC surface includes `open_folder`, `read_dir_lazy`, `read_file`, `write_file`, `create_file`, `search_workspace`, and terminal start/write/resize/close commands. Resolve file paths only within the selected canonical workspace, avoid following workspace symlinks during search, and surface failures instead of panicking. PTY child processes must be terminated when their sessions close.
 
-Keep functions cohesive and module APIs explicit. Avoid placing all application logic in `main.rs` or `app.rs`. Add modules only when a clear responsibility justifies them; update the plan/spec when the architecture changes.
+### 5.3 Arabic and English
+
+Use localized dictionaries for every user-facing label, hint, accessibility name, and generated UI message. Set the application document's `lang` and `dir` to `en/ltr` or `ar/rtl`, use the bundled IBM Plex Sans Arabic font for Arabic UI, and keep Monaco and xterm explicitly LTR. Do not apply Arabic reshaping to Unicode text; rely on browser shaping and bidi support.
 
 ## 6. Engineering & Agent Rules
 
 1. **Read this file before starting any Terracode task.** Treat it as the source of truth for identity, colors, architecture, and implementation constraints.
 2. Read `.arena/PLAN.md` alongside this skill. Keep it current: check off completed work as each phase progresses, and record blockers or scope changes rather than silently skipping them.
-3. Work in the current repository branch. Do not create Rust source files before the user authorizes implementation; planning/documentation work is separate from coding.
-4. Make changes in small, reviewable increments. After each completed phase, run `cargo check` and resolve errors before marking that phase complete. If the Rust toolchain or target platform is unavailable, state that plainly; never claim a check passed when it was not run.
+3. Work only in the current repository branch. Do not create Rust source files before the user authorizes implementation; planning/documentation work is separate from coding.
+4. Make changes in small, reviewable increments. Run `npm ci` and `npm run build` for frontend changes, plus `cargo check --workspace --all-targets`, `cargo test --workspace`, and `cargo fmt --all --check` for Rust changes. If a toolchain or target platform is unavailable, state that plainly; never claim a check passed when it was not run.
 5. Preserve user data and unsaved editor contents. File operations must handle errors visibly and avoid destructive defaults.
 6. Keep UI behavior accessible: keyboard navigation, visible focus, useful labels, and sensible empty/error states.
 7. Do not add colors outside the approved tokens without documenting and approving them here first.
 8. Update the roadmap and relevant documentation whenever implementation or architectural decisions change.
-9. **Never hardcode user-facing UI strings** in widgets, buttons, tooltips, dialogs, or status bars. Every visible label, hint, accessibility/help string, and UI-generated status/error message must come from `src/i18n.rs`; dynamic filenames, paths, and source-language identifiers remain data and must not be translated. Add translations for both English and Arabic whenever a new UI string is introduced.
+9. **Never hardcode user-facing UI strings** outside the English/Arabic dictionaries in `ui/src/main.ts`; dynamic filenames, paths, and source-language identifiers remain data and must not be translated. Add both English and Arabic entries whenever a new UI string is introduced.
 
 ## 7. Licensing
 
-Terracode is source-available under the AkhdarStudio End User License Agreement in the root `LICENSE` file; it is **not** licensed under Apache-2.0 or an open-source license. The EULA permits use of official AkhdarStudio releases for personal, educational, or commercial software development, and local source viewing/compilation for personal or educational use. Redistribution, public or private distribution of derivatives, and unauthorized use of the Terracode/AkhdarStudio names or branding are prohibited without prior written permission. The root `LICENSE` is the authoritative text; refer to it for the complete terms.
+Terracode's first-party source, name, and branding are source-available under the AkhdarStudio EULA in root `LICENSE`. The EULA is not an open-source license and governs Terracode first-party materials only. Third-party dependencies and fonts retain their separate upstream licenses; do not claim AkhdarStudio owns or relicenses them. Keep `THIRD-PARTY-NOTICES.md`, package/crate lockfiles, and the bundled font's OFL notice with applicable distributions.
 
 ## 8. Definition of Done (per phase)
 
-A phase is complete only when its planned behavior is implemented, its changes are reviewed for consistency with this specification, `cargo check` passes cleanly (or an unavailable toolchain is explicitly documented), and the corresponding checklist items in `.arena/PLAN.md` are updated.
+A phase is complete only when planned behavior is implemented, its changes are reviewed against this specification, `npm run build` and the Rust workspace checks pass in CI, the Windows release artifact is produced when packaging changes, and `.arena/PLAN.md` accurately records verified work and remaining runtime/visual tests.
