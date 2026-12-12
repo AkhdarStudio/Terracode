@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 use eframe::egui::{self, RichText};
 use rfd::FileDialog;
 
+use crate::i18n::{self, Language, Text};
 use crate::theme::Palette;
 
 #[derive(Default)]
@@ -40,7 +41,7 @@ impl Explorer {
     }
 
     /// Renders the tree and returns a file path when the user selects a file.
-    pub fn show(&mut self, ui: &mut egui::Ui) -> Option<PathBuf> {
+    pub fn show(&mut self, ui: &mut egui::Ui, language: Language) -> Option<PathBuf> {
         let root = self.root.as_mut()?;
         let palette = Palette::for_mode(if ui.visuals().dark_mode {
             crate::theme::ThemeMode::WarmDark
@@ -49,35 +50,47 @@ impl Explorer {
         });
         let mut selected_file = None;
 
-        ui.horizontal(|ui| {
-            ui.label(
-                RichText::new("WORKSPACE")
-                    .size(11.0)
-                    .strong()
-                    .color(palette.muted),
-            );
-            if ui
-                .small_button("↻")
-                .on_hover_text("Refresh workspace root")
-                .clicked()
-            {
-                root.refresh();
-            }
+        ui.with_layout(language.layout(egui::Align::Center), |ui| {
+                ui.label(
+                    RichText::new(i18n::text(language, Text::Workspace))
+                        .size(11.0)
+                        .strong()
+                        .color(palette.muted),
+                );
+                if ui
+                    .small_button("↻")
+                    .on_hover_text(i18n::text(language, Text::RefreshWorkspace))
+                    .clicked()
+                {
+                    root.refresh();
+                }
         });
         ui.add_space(4.0);
 
-        if let Some(message) = root.error.as_deref() {
-            ui.label(RichText::new(message).color(palette.accent).small());
+        if let Some(error) = root.error.as_deref() {
+            ui.with_layout(language.layout(egui::Align::Center), |ui| {
+                ui.label(
+                    RichText::new(i18n::format(
+                        language,
+                        Text::CouldNotReadFolder,
+                        &[("error", error)],
+                    ))
+                    .color(palette.accent)
+                    .small(),
+                );
+            });
         }
-        if let Some(children) = root.children.as_mut() {
-            for child in children {
-                if let Some(path) = show_node(ui, child, &mut self.selected) {
-                    selected_file = Some(path);
+        ui.with_layout(egui::Layout::left_to_right(egui::Align::Min), |ui| {
+            if let Some(children) = root.children.as_mut() {
+                for child in children {
+                    if let Some(path) = show_node(ui, child, &mut self.selected, language) {
+                        selected_file = Some(path);
+                    }
                 }
+            } else {
+                root.load_children();
             }
-        } else {
-            root.load_children();
-        }
+        });
         selected_file
     }
 }
@@ -121,7 +134,7 @@ impl FileNode {
             }
             Err(error) => {
                 self.children = Some(Vec::new());
-                self.error = Some(format!("Unable to read folder: {error}"));
+                self.error = Some(error.to_string());
             }
         }
     }
@@ -156,6 +169,7 @@ fn show_node(
     ui: &mut egui::Ui,
     node: &mut FileNode,
     selected: &mut Option<PathBuf>,
+    language: Language,
 ) -> Option<PathBuf> {
     if node.is_directory {
         let id = node.path.to_string_lossy().to_string();
@@ -164,11 +178,21 @@ fn show_node(
             .show(ui, |ui| {
                 node.load_children();
                 if let Some(error) = node.error.as_deref() {
-                    ui.label(RichText::new(error).small().color(Palette::TERRACOTTA));
+                    ui.with_layout(language.layout(egui::Align::Center), |ui| {
+                        ui.label(
+                            RichText::new(i18n::format(
+                                language,
+                                Text::CouldNotReadFolder,
+                                &[("error", error)],
+                            ))
+                            .small()
+                            .color(Palette::TERRACOTTA),
+                        );
+                    });
                 }
                 if let Some(children) = node.children.as_mut() {
                     for child in children {
-                        if let Some(path) = show_node(ui, child, selected) {
+                        if let Some(path) = show_node(ui, child, selected, language) {
                             return Some(path);
                         }
                     }

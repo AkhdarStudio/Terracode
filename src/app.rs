@@ -4,6 +4,8 @@ use eframe::egui::{self, Align, RichText, Stroke};
 
 use crate::editor::Editor;
 use crate::explorer::Explorer;
+use crate::i18n::{self, Language, Text};
+use crate::search::QuickFileSwitcher;
 use crate::theme::{ThemeMode, ThemeSystem};
 
 const DARK_HEADER_LOGO: &[u8] =
@@ -15,38 +17,47 @@ pub struct TerracodeApp {
     theme: ThemeSystem,
     explorer: Explorer,
     editor: Editor,
+    quick_switcher: QuickFileSwitcher,
+    language: Language,
     status_message: Option<String>,
 }
 
 impl TerracodeApp {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         egui_extras::install_image_loaders(&cc.egui_ctx);
+        i18n::install_fonts(&cc.egui_ctx);
         let theme = ThemeSystem::new();
         theme.apply(&cc.egui_ctx);
         Self {
             theme,
             explorer: Explorer::new(),
             editor: Editor::new(),
+            quick_switcher: QuickFileSwitcher::default(),
+            language: Language::English,
             status_message: None,
         }
     }
 
     fn choose_workspace(&mut self) {
         if let Some(path) = self.explorer.choose_workspace() {
-            self.status_message = Some(format!("Workspace: {}", path.display()));
+            self.status_message = Some(i18n::format(
+                self.language,
+                Text::WorkspacePath,
+                &[("path", &path.display().to_string())],
+            ));
         }
     }
 
     fn open_file(&mut self, path: PathBuf) {
-        match self.editor.open_file(&path) {
+        match self.editor.open_file(&path, self.language) {
             Ok(()) => self.status_message = None,
             Err(error) => self.status_message = Some(error),
         }
     }
 
     fn save_active(&mut self) {
-        match self.editor.save_active() {
-            Ok(true) => self.status_message = Some("File saved".to_owned()),
+        match self.editor.save_active(self.language) {
+            Ok(true) => self.status_message = Some(i18n::text(self.language, Text::FileSaved).to_owned()),
             Ok(false) => {}
             Err(error) => self.status_message = Some(error),
         }
@@ -57,6 +68,7 @@ impl TerracodeApp {
         let mut should_open_workspace = false;
         let mut should_create_file = false;
         let mut toggle_theme = false;
+        let mut toggle_language = false;
 
         egui::TopBottomPanel::top("terracode-header")
             .frame(
@@ -66,46 +78,57 @@ impl TerracodeApp {
                     .inner_margin(egui::Margin::same(10)),
             )
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    let (uri, bytes) = if self.theme.mode.is_dark() {
-                        ("bytes://terracode/header-dark.svg", DARK_HEADER_LOGO)
-                    } else {
-                        ("bytes://terracode/header-light.svg", LIGHT_HEADER_LOGO)
-                    };
-                    ui.add(
-                        egui::Image::from_bytes(uri, bytes)
-                            .fit_to_exact_size(egui::vec2(28.0, 28.0)),
-                    );
-                    ui.label(
-                        RichText::new("Terracode")
-                            .size(17.0)
-                            .strong()
-                            .color(palette.text),
-                    );
-                    ui.add_space(14.0);
-                    ui.separator();
-                    ui.add_space(4.0);
-
-                    if ui.button("Open Folder").clicked() {
-                        should_open_workspace = true;
-                    }
-                    if ui.button("New File").clicked() {
-                        should_create_file = true;
-                    }
-                    if ui.button("Save").on_hover_text("Save (Ctrl+S)").clicked() {
-                        self.save_active();
-                    }
-
-                    ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                        let label = if self.theme.mode == ThemeMode::WarmDark {
-                            "☼ Light"
+                ui.with_layout(self.language.layout(Align::Center), |ui| {
+                        let (uri, bytes) = if self.theme.mode.is_dark() {
+                            ("bytes://terracode/header-dark.svg", DARK_HEADER_LOGO)
                         } else {
-                            "◐ Dark"
+                            ("bytes://terracode/header-light.svg", LIGHT_HEADER_LOGO)
                         };
-                        if ui.button(label).clicked() {
-                            toggle_theme = true;
+                        ui.add(
+                            egui::Image::from_bytes(uri, bytes)
+                                .fit_to_exact_size(egui::vec2(28.0, 28.0)),
+                        );
+                        ui.label(
+                            RichText::new(i18n::text(self.language, Text::AppTitle))
+                                .size(17.0)
+                                .strong()
+                                .color(palette.text),
+                        );
+                        ui.add_space(14.0);
+                        ui.separator();
+                        ui.add_space(4.0);
+
+                        if ui.button(i18n::text(self.language, Text::OpenFolder)).clicked() {
+                            should_open_workspace = true;
                         }
-                    });
+                        if ui.button(i18n::text(self.language, Text::NewFile)).clicked() {
+                            should_create_file = true;
+                        }
+                        if ui
+                            .button(i18n::text(self.language, Text::Save))
+                            .on_hover_text(i18n::text(self.language, Text::SaveShortcut))
+                            .clicked()
+                        {
+                            self.save_active();
+                        }
+
+                        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
+                            let theme_label = if self.theme.mode == ThemeMode::WarmDark {
+                                i18n::text(self.language, Text::ThemeLight)
+                            } else {
+                                i18n::text(self.language, Text::ThemeDark)
+                            };
+                            if ui.button(theme_label).clicked() {
+                                toggle_theme = true;
+                            }
+                            if ui
+                                .button(self.language.toggle_label())
+                                .on_hover_text(i18n::text(self.language, Text::SwitchLanguage))
+                                .clicked()
+                            {
+                                toggle_language = true;
+                            }
+                        });
                 });
             });
 
@@ -119,6 +142,13 @@ impl TerracodeApp {
         if toggle_theme {
             self.theme.mode.toggle();
             self.theme.apply(ctx);
+        }
+        if toggle_language {
+            self.language.toggle();
+            self.status_message = None;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Title(
+                i18n::text(self.language, Text::AppTitle).to_owned(),
+            ));
         }
     }
 
@@ -138,32 +168,37 @@ impl TerracodeApp {
                     .inner_margin(egui::Margin::same(10)),
             )
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
+                ui.with_layout(self.language.layout(Align::Center), |ui| {
                     ui.label(
-                        RichText::new("EXPLORER")
-                            .size(11.0)
-                            .strong()
-                            .color(palette.muted),
+                        RichText::new(i18n::text(self.language, Text::Explorer))
+                        .size(11.0)
+                        .strong()
+                        .color(palette.muted),
                     );
                     if ui
                         .small_button("+")
-                        .on_hover_text("Open workspace folder")
+                        .on_hover_text(i18n::text(self.language, Text::OpenFolder))
                         .clicked()
                     {
                         should_open_workspace = true;
                     }
                 });
                 ui.add_space(8.0);
-                if self.explorer.root_path().is_none() {
-                    ui.label(RichText::new("No folder opened").color(palette.muted));
-                    if ui.button("Choose Folder…").clicked() {
-                        should_open_workspace = true;
+                    if self.explorer.root_path().is_none() {
+                        ui.label(
+                            RichText::new(i18n::text(self.language, Text::NoFolderOpened))
+                                .color(palette.muted),
+                        );
+                        if ui.button(i18n::text(self.language, Text::ChooseFolder)).clicked() {
+                            should_open_workspace = true;
+                        }
+                    } else {
+                        egui::ScrollArea::vertical()
+                            .auto_shrink([false, false])
+                            .show(ui, |ui| {
+                                selected_file = self.explorer.show(ui, self.language)
+                            });
                     }
-                } else {
-                    egui::ScrollArea::vertical()
-                        .auto_shrink([false, false])
-                        .show(ui, |ui| selected_file = self.explorer.show(ui));
-                }
             });
 
         if should_open_workspace {
@@ -176,6 +211,7 @@ impl TerracodeApp {
 
     fn show_welcome(&mut self, ui: &mut egui::Ui) {
         let palette = self.theme.palette();
+        ui.with_layout(self.language.layout(Align::Center), |ui| {
         ui.vertical_centered(|ui| {
             ui.add_space(72.0);
             ui.add(
@@ -183,27 +219,31 @@ impl TerracodeApp {
                     .fit_to_exact_size(egui::vec2(104.0, 104.0)),
             );
             ui.add_space(18.0);
-            ui.heading(RichText::new("Welcome to Terracode").color(palette.text));
+            ui.heading(
+                RichText::new(i18n::text(self.language, Text::WelcomeTitle)).color(palette.text),
+            );
             ui.add_space(6.0);
             ui.label(
-                RichText::new("A warm, focused space for your next idea.").color(palette.muted),
+                RichText::new(i18n::text(self.language, Text::WelcomeSubtitle))
+                    .color(palette.muted),
             );
             ui.add_space(24.0);
-            if ui.button("Open Folder").clicked() {
+            if ui.button(i18n::text(self.language, Text::OpenFolder)).clicked() {
                 self.choose_workspace();
             }
             ui.add_space(8.0);
-            if ui.button("New File").clicked() {
+            if ui.button(i18n::text(self.language, Text::NewFile)).clicked() {
                 self.editor.new_document();
                 self.status_message = None;
             }
+        });
         });
     }
 
     fn show_status_bar(&self, ctx: &egui::Context) {
         let palette = self.theme.palette();
         let (line, column) = self.editor.cursor_position();
-        let language = self.editor.active_language(&self.theme);
+        let detected_language = self.editor.active_language(&self.theme, self.language);
 
         egui::TopBottomPanel::bottom("terracode-status")
             .frame(
@@ -213,25 +253,28 @@ impl TerracodeApp {
                     .inner_margin(egui::Margin::symmetric(10, 6)),
             )
             .show(ctx, |ui| {
-                ui.horizontal(|ui| {
-                    ui.label(RichText::new(format!("Ln {line}, Col {column}")).color(palette.text));
-                    ui.separator();
-                    ui.label(RichText::new("UTF-8").color(palette.muted));
-                    ui.separator();
-                    ui.label(RichText::new(language).color(palette.muted));
-                    if let Some(message) = self.status_message.as_deref() {
+                ui.with_layout(self.language.layout(Align::Center), |ui| {
+                        ui.label(
+                            RichText::new(i18n::line_column(self.language, line, column))
+                                .color(palette.text),
+                        );
                         ui.separator();
-                        ui.label(RichText::new(message).color(palette.accent));
-                    }
-                    if let Some(path) = self.editor.active_path() {
-                        ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                            ui.label(
-                                RichText::new(path.display().to_string())
-                                    .small()
-                                    .color(palette.muted),
-                            );
-                        });
-                    }
+                        ui.label(RichText::new(i18n::text(self.language, Text::Utf8)).color(palette.muted));
+                        ui.separator();
+                        ui.label(RichText::new(detected_language).color(palette.muted));
+                        if let Some(message) = self.status_message.as_deref() {
+                            ui.separator();
+                            ui.label(RichText::new(message).color(palette.accent));
+                        }
+                        if let Some(path) = self.editor.active_path() {
+                            ui.with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
+                                ui.label(
+                                    RichText::new(path.display().to_string())
+                                        .small()
+                                        .color(palette.muted),
+                                );
+                            });
+                        }
                 });
             });
     }
@@ -240,12 +283,13 @@ impl TerracodeApp {
 impl eframe::App for TerracodeApp {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.theme.apply(ctx);
-        let (save, open, new_file) = ctx.input(|input| {
+        let (save, open, new_file, quick_open) = ctx.input(|input| {
             let command = input.modifiers.command;
             (
                 command && input.key_pressed(egui::Key::S),
                 command && input.key_pressed(egui::Key::O),
                 command && input.key_pressed(egui::Key::N),
+                command && input.key_pressed(egui::Key::P),
             )
         });
         if save {
@@ -257,6 +301,10 @@ impl eframe::App for TerracodeApp {
         if new_file {
             self.editor.new_document();
             self.status_message = None;
+        }
+        if quick_open {
+            self.quick_switcher
+                .open(self.explorer.root_path().map(PathBuf::from));
         }
 
         self.show_header(ctx);
@@ -271,8 +319,12 @@ impl eframe::App for TerracodeApp {
                 if self.editor.is_empty() {
                     self.show_welcome(ui);
                 } else {
-                    self.editor.show(ui, &self.theme);
+                    self.editor.show(ui, &self.theme, self.language);
                 }
             });
+
+        if let Some(path) = self.quick_switcher.show(ctx, palette, self.language) {
+            self.open_file(path);
+        }
     }
 }

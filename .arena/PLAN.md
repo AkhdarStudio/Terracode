@@ -43,13 +43,17 @@
 
 ## Phase 2: Productivity & Search
 
+> Implementation is in progress across `src/search.rs`, `src/editor.rs`, `src/theme.rs`, `src/app.rs`, and `src/i18n.rs`. CI (`cargo check`, `cargo test`, and formatting) and interactive smoke tests are still pending; the local sandbox has no Rust toolchain, and native UI testing is unavailable here.
+
 - [ ] Implement in-file Find (`Ctrl+F`) in `src/search.rs`, including next/previous navigation, match count, and clear empty/no-match states.
 - [ ] Add Replace (`Ctrl+H`) with replace-one and replace-all actions that preserve document dirty-state tracking.
 - [ ] Render search matches with a warm terracotta highlight that remains legible in both themes and does not obscure the selection/caret.
 - [ ] Implement a Quick File Switcher (`Ctrl+P`) that fuzzy-searches known workspace files and opens the selected result in a tab.
 - [ ] Keep quick switching responsive on larger workspaces; avoid blocking the UI thread during expensive traversal/search work.
 - [ ] Add editor auto-closing for paired brackets and quotes, with correct handling of selections, backspace, and existing closing characters.
+- [ ] Wrap a non-empty selection with the matching bracket/quote pair and keep the selected text selected; cover all opening pairs with unit tests.
 - [ ] Add smart indentation for new lines and closing braces; preserve indentation predictably on paste and undo.
+- [ ] Establish English/Arabic localization in `src/i18n.rs`, including the bundled Arabic font fallback, RTL localized bars/dialogs, and LTR code/path surfaces.
 - [ ] Verify keyboard shortcuts do not conflict with native text editing or platform conventions; provide discoverable labels/help.
 - [ ] Run `cargo fmt --check` and `cargo check`; smoke-test search, replace, switcher, bracket pairing, and indentation before checking off the phase.
 

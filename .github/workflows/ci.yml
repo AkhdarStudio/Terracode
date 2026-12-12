@@ -70,6 +70,9 @@ jobs:
           fi
           exit "$result"
 
+      - name: Run Rust tests
+        run: cargo test
+
       - name: Apply Rust formatting in the CI workspace
         if: always()
         run: cargo fmt

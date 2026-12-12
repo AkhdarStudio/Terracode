@@ -1,0 +1,267 @@
+use std::sync::Arc;
+
+use eframe::egui::{self, Align, FontFamily, Layout};
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Language {
+    #[default]
+    English,
+    Arabic,
+}
+
+impl Language {
+    pub fn toggle(&mut self) {
+        *self = match self {
+            Self::English => Self::Arabic,
+            Self::Arabic => Self::English,
+        };
+    }
+
+    pub fn is_rtl(self) -> bool {
+        matches!(self, Self::Arabic)
+    }
+
+    pub fn toggle_label(self) -> &'static str {
+        match self {
+            Self::English => "عربي",
+            Self::Arabic => "EN",
+        }
+    }
+
+    pub fn layout(self, cross_align: Align) -> Layout {
+        if self.is_rtl() {
+            Layout::right_to_left(cross_align)
+        } else {
+            Layout::left_to_right(cross_align)
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub enum Text {
+    AppTitle,
+    OpenFolder,
+    NewFile,
+    Save,
+    SaveShortcut,
+    WorkspacePath,
+    FileSaved,
+    Explorer,
+    Workspace,
+    RefreshWorkspace,
+    NoFolderOpened,
+    ChooseFolder,
+    WelcomeTitle,
+    WelcomeSubtitle,
+    LineColumn,
+    Utf8,
+    PlainText,
+    ThemeLight,
+    ThemeDark,
+    SwitchLanguage,
+    FindHint,
+    ReplaceHint,
+    MatchCase,
+    MatchCaseToggle,
+    PreviousMatch,
+    NextMatch,
+    CloseFind,
+    ReplaceOne,
+    ReplaceAll,
+    MatchCount,
+    TypeToFind,
+    NoResults,
+    QuickOpen,
+    SearchFiles,
+    IndexingWorkspace,
+    OpenWorkspaceFirst,
+    NavigateOpenClose,
+    NoMatchingFiles,
+    Untitled,
+    NewFileShortcut,
+    CloseTab,
+    SaveBeforeClose,
+    Saved,
+    CouldNotOpen,
+    BinaryFile,
+    InvalidUtf8File,
+    CouldNotSave,
+    CouldNotReadFolder,
+}
+
+pub fn text(language: Language, key: Text) -> &'static str {
+    use Language::{Arabic, English};
+    use Text::*;
+
+    match language {
+        English => match key {
+            AppTitle => "Terracode",
+            OpenFolder => "Open Folder",
+            NewFile => "New File",
+            Save => "Save",
+            SaveShortcut => "Save (Ctrl+S)",
+            WorkspacePath => "Workspace: {path}",
+            FileSaved => "File saved",
+            Explorer => "EXPLORER",
+            Workspace => "WORKSPACE",
+            RefreshWorkspace => "Refresh workspace root",
+            NoFolderOpened => "No folder opened",
+            ChooseFolder => "Choose Folder…",
+            WelcomeTitle => "Welcome to Terracode",
+            WelcomeSubtitle => "A warm, focused space for your next idea.",
+            LineColumn => "Ln {line}, Col {column}",
+            Utf8 => "UTF-8",
+            PlainText => "Plain Text",
+            ThemeLight => "☼ Light",
+            ThemeDark => "◐ Dark",
+            SwitchLanguage => "Switch language",
+            FindHint => "Find · Ctrl+F",
+            ReplaceHint => "Replace · Ctrl+H",
+            MatchCase => "Match case",
+            MatchCaseToggle => "Aa",
+            PreviousMatch => "Previous match",
+            NextMatch => "Next match",
+            CloseFind => "Close find",
+            ReplaceOne => "Replace",
+            ReplaceAll => "Replace All",
+            MatchCount => "{position} of {count}",
+            TypeToFind => "Type to find",
+            NoResults => "No results",
+            QuickOpen => "QUICK OPEN",
+            SearchFiles => "Search files by name…",
+            IndexingWorkspace => "Indexing workspace…",
+            OpenWorkspaceFirst => "Open a workspace folder first.",
+            NavigateOpenClose => "↑ ↓ to navigate · Enter to open · Esc to close",
+            NoMatchingFiles => "No matching files.",
+            Untitled => "untitled",
+            NewFileShortcut => "New file (Ctrl+N)",
+            CloseTab => "Close tab",
+            SaveBeforeClose => "Save this file before closing its tab.",
+            Saved => "Saved",
+            CouldNotOpen => "Could not open {path}: {error}",
+            BinaryFile => "{path} appears to be a binary file",
+            InvalidUtf8File => "{path} is not valid UTF-8 text",
+            CouldNotSave => "Could not save {path}: {error}",
+            CouldNotReadFolder => "Unable to read folder: {error}",
+        },
+        Arabic => match key {
+            AppTitle => "Terracode",
+            OpenFolder => "فتح مجلد",
+            NewFile => "ملف جديد",
+            Save => "حفظ",
+            SaveShortcut => "حفظ (Ctrl+S)",
+            WorkspacePath => "مساحة العمل: {path}",
+            FileSaved => "تم حفظ الملف",
+            Explorer => "المستكشف",
+            Workspace => "مساحة العمل",
+            RefreshWorkspace => "تحديث جذر مساحة العمل",
+            NoFolderOpened => "لم يُفتح أي مجلد",
+            ChooseFolder => "اختر مجلدًا…",
+            WelcomeTitle => "مرحبًا بك في Terracode",
+            WelcomeSubtitle => "مساحة هادئة ودافئة لأفكارك القادمة.",
+            LineColumn => "السطر {line}، العمود {column}",
+            Utf8 => "UTF-8",
+            PlainText => "نص عادي",
+            ThemeLight => "☼ فاتح",
+            ThemeDark => "◐ داكن",
+            SwitchLanguage => "تغيير اللغة",
+            FindHint => "بحث · Ctrl+F",
+            ReplaceHint => "استبدال · Ctrl+H",
+            MatchCase => "مطابقة حالة الأحرف",
+            MatchCaseToggle => "Aa",
+            PreviousMatch => "النتيجة السابقة",
+            NextMatch => "النتيجة التالية",
+            CloseFind => "إغلاق البحث",
+            ReplaceOne => "استبدال",
+            ReplaceAll => "استبدال الكل",
+            MatchCount => "{position} من {count}",
+            TypeToFind => "اكتب للبحث",
+            NoResults => "لا توجد نتائج",
+            QuickOpen => "فتح سريع",
+            SearchFiles => "ابحث عن ملف باسمه…",
+            IndexingWorkspace => "جارٍ فهرسة مساحة العمل…",
+            OpenWorkspaceFirst => "افتح مجلد مساحة عمل أولًا.",
+            NavigateOpenClose => "↑ ↓ للتنقل · Enter للفتح · Esc للإغلاق",
+            NoMatchingFiles => "لا توجد ملفات مطابقة.",
+            Untitled => "بلا عنوان",
+            NewFileShortcut => "ملف جديد (Ctrl+N)",
+            CloseTab => "إغلاق علامة التبويب",
+            SaveBeforeClose => "احفظ الملف قبل إغلاق علامة التبويب.",
+            Saved => "تم الحفظ",
+            CouldNotOpen => "تعذّر فتح {path}: {error}",
+            BinaryFile => "يبدو أن {path} ملف ثنائي",
+            InvalidUtf8File => "الملف {path} ليس نصًا صالحًا بترميز UTF-8",
+            CouldNotSave => "تعذّر حفظ {path}: {error}",
+            CouldNotReadFolder => "تعذّرت قراءة المجلد: {error}",
+        },
+    }
+}
+
+pub fn format(language: Language, key: Text, values: &[(&str, &str)]) -> String {
+    values
+        .iter()
+        .fold(text(language, key).to_owned(), |message, (name, value)| {
+            message.replace(&format!("{{{name}}}"), value)
+        })
+}
+
+pub fn install_fonts(ctx: &egui::Context) {
+    const ARABIC_FONT: &[u8] = include_bytes!("../assets/fonts/IBMPlexSansArabic-Regular.ttf");
+
+    let mut fonts = egui::FontDefinitions::default();
+    let font_name = "terracode_plex_arabic".to_owned();
+    fonts.font_data.insert(
+        font_name.clone(),
+        Arc::new(egui::FontData::from_static(ARABIC_FONT)),
+    );
+    if let Some(family) = fonts.families.get_mut(&FontFamily::Proportional) {
+        family.push(font_name.clone());
+    }
+    if let Some(family) = fonts.families.get_mut(&FontFamily::Monospace) {
+        family.push(font_name);
+    }
+    ctx.set_fonts(fonts);
+}
+
+pub fn line_column(language: Language, line: usize, column: usize) -> String {
+    format(
+        language,
+        Text::LineColumn,
+        &[("line", &line.to_string()), ("column", &column.to_string())],
+    )
+}
+
+pub fn match_count(language: Language, position: usize, count: usize) -> String {
+    format(
+        language,
+        Text::MatchCount,
+        &[("position", &position.to_string()), ("count", &count.to_string())],
+    )
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::{format, text, Language, Text};
+
+    #[test]
+    fn english_is_the_default_and_language_can_toggle() {
+        let mut language = Language::default();
+        assert_eq!(language, Language::English);
+        language.toggle();
+        assert_eq!(language, Language::Arabic);
+        assert!(language.is_rtl());
+        language.toggle();
+        assert_eq!(language, Language::English);
+        assert!(!language.is_rtl());
+    }
+
+    #[test]
+    fn translations_interpolate_dynamic_values() {
+        assert_eq!(
+            format(Language::Arabic, Text::WorkspacePath, &[("path", "/tmp/project")]),
+            "مساحة العمل: /tmp/project",
+        );
+        assert_eq!(text(Language::Arabic, Text::OpenFolder), "فتح مجلد");
+    }
+}

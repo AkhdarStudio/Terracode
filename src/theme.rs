@@ -1,4 +1,5 @@
 use std::io::Cursor;
+use std::ops::Range;
 use std::sync::Arc;
 
 use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextFormat, TextStyle};
@@ -6,6 +7,8 @@ use syntect::easy::HighlightLines;
 use syntect::highlighting::{FontStyle, Theme, ThemeSet};
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
+
+use crate::i18n::{self, Language, Text};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ThemeMode {
@@ -157,6 +160,8 @@ impl ThemeSystem {
         extension: Option<&str>,
         font_id: FontId,
         wrap_width: f32,
+        highlights: &[Range<usize>],
+        current_match: Option<usize>,
     ) -> egui::text::LayoutJob {
         let syntax = extension
             .and_then(|ext| self.syntax_set.find_syntax_by_extension(ext))
@@ -169,6 +174,7 @@ impl ThemeSystem {
         let mut highlighter = HighlightLines::new(syntax, syntax_theme);
         let mut job = egui::text::LayoutJob::default();
         job.wrap.max_width = wrap_width;
+        let mut source_offset = 0;
 
         for line in LinesWithEndings::from(source) {
             match highlighter.highlight_line(line, &self.syntax_set) {
@@ -181,26 +187,90 @@ impl ThemeSystem {
                         );
                         let mut format = TextFormat::simple(font_id.clone(), color);
                         format.italics = style.font_style.contains(FontStyle::ITALIC);
-                        job.append(text, 0.0, format);
+                        append_highlighted(
+                            &mut job,
+                            text,
+                            source_offset,
+                            &format,
+                            highlights,
+                            current_match,
+                        );
+                        source_offset += text.len();
                     }
                 }
                 Err(_) => {
-                    job.append(
+                    let format = TextFormat::simple(font_id.clone(), self.palette().text);
+                    append_highlighted(
+                        &mut job,
                         line,
-                        0.0,
-                        TextFormat::simple(font_id.clone(), self.palette().text),
+                        source_offset,
+                        &format,
+                        highlights,
+                        current_match,
                     );
+                    source_offset += line.len();
                 }
             }
         }
         job
     }
 
-    pub fn language_name(&self, extension: Option<&str>) -> String {
+    pub fn language_name(&self, extension: Option<&str>, language: Language) -> String {
         extension
             .and_then(|ext| self.syntax_set.find_syntax_by_extension(ext))
             .map(|syntax| syntax.name.clone())
-            .unwrap_or_else(|| "Plain Text".to_owned())
+            .unwrap_or_else(|| i18n::text(language, Text::PlainText).to_owned())
+    }
+}
+
+fn append_highlighted(
+    job: &mut egui::text::LayoutJob,
+    text: &str,
+    global_start: usize,
+    base_format: &TextFormat,
+    matches: &[Range<usize>],
+    current_match: Option<usize>,
+) {
+    let global_end = global_start + text.len();
+    let mut cursor = global_start;
+
+    for (index, range) in matches.iter().enumerate() {
+        if range.end <= cursor || range.start >= global_end {
+            continue;
+        }
+        let plain_end = range.start.min(global_end);
+        if plain_end > cursor {
+            job.append(
+                &text[cursor - global_start..plain_end - global_start],
+                0.0,
+                base_format.clone(),
+            );
+        }
+
+        let highlight_start = cursor.max(range.start);
+        let highlight_end = global_end.min(range.end);
+        if highlight_end > highlight_start {
+            let mut format = base_format.clone();
+            let alpha = if current_match == Some(index) { 140 } else { 78 };
+            format.background = Color32::from_rgba_unmultiplied(0xDD, 0x75, 0x56, alpha);
+            job.append(
+                &text[highlight_start - global_start..highlight_end - global_start],
+                0.0,
+                format,
+            );
+            cursor = highlight_end;
+        }
+        if cursor >= global_end {
+            return;
+        }
+    }
+
+    if cursor < global_end {
+        job.append(
+            &text[cursor - global_start..],
+            0.0,
+            base_format.clone(),
+        );
     }
 }
 

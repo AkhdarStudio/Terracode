@@ -110,6 +110,7 @@ Keep application responsibilities in these modules as the project grows:
 - `src/explorer.rs` — workspace tree, file selection, and lazy-loading behavior.
 - `src/editor.rs` — open documents, tabs, editing, syntax presentation, dirty state, and save behavior.
 - `src/search.rs` — in-file find/replace, quick file switching, and workspace text search UI/state.
+- `src/i18n.rs` — supported languages, localized UI strings, formatting helpers, and language-specific layout/font support.
 - `src/terminal.rs` — terminal panel and PTY integration, implemented in its planned phase.
 
 Keep functions cohesive and module APIs explicit. Avoid placing all application logic in `main.rs` or `app.rs`. Add modules only when a clear responsibility justifies them; update the plan/spec when the architecture changes.
@@ -124,6 +125,7 @@ Keep functions cohesive and module APIs explicit. Avoid placing all application 
 6. Keep UI behavior accessible: keyboard navigation, visible focus, useful labels, and sensible empty/error states.
 7. Do not add colors outside the approved tokens without documenting and approving them here first.
 8. Update the roadmap and relevant documentation whenever implementation or architectural decisions change.
+9. **Never hardcode user-facing UI strings** in widgets, buttons, tooltips, dialogs, or status bars. Every visible label, hint, accessibility/help string, and UI-generated status/error message must come from `src/i18n.rs`; dynamic filenames, paths, and source-language identifiers remain data and must not be translated. Add translations for both English and Arabic whenever a new UI string is introduced.
 
 ## 7. Licensing
 
