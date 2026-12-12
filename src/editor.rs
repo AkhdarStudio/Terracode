@@ -1,7 +1,7 @@
-use std::fs;
-use std::path::{Path, PathBuf};
 use eframe::egui::{self, FontFamily, FontId, RichText, TextStyle};
 use rfd::FileDialog;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use crate::theme::{Palette, ThemeSystem};
 
@@ -222,8 +222,11 @@ impl Editor {
                         };
                         let response = ui.selectable_label(
                             selected,
-                            RichText::new(title)
-                                .color(if selected { palette.text } else { palette.muted }),
+                            RichText::new(title).color(if selected {
+                                palette.text
+                            } else {
+                                palette.muted
+                            }),
                         );
                         if response.clicked() {
                             activate = Some(index);
@@ -283,6 +286,4 @@ impl Editor {
             .and_then(|index| self.documents.get(index))
             .and_then(|document| document.path.as_deref())
     }
-
 }
-

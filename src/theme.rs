@@ -2,10 +2,10 @@ use std::io::Cursor;
 use std::sync::Arc;
 
 use eframe::egui::{self, Color32, FontFamily, FontId, Stroke, TextFormat, TextStyle};
+use syntect::easy::HighlightLines;
 use syntect::highlighting::{FontStyle, Theme, ThemeSet};
 use syntect::parsing::SyntaxSet;
 use syntect::util::LinesWithEndings;
-use syntect::easy::HighlightLines;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum ThemeMode {

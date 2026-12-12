@@ -50,8 +50,17 @@ impl Explorer {
         let mut selected_file = None;
 
         ui.horizontal(|ui| {
-            ui.label(RichText::new("WORKSPACE").size(11.0).strong().color(palette.muted));
-            if ui.small_button("↻").on_hover_text("Refresh workspace root").clicked() {
+            ui.label(
+                RichText::new("WORKSPACE")
+                    .size(11.0)
+                    .strong()
+                    .color(palette.muted),
+            );
+            if ui
+                .small_button("↻")
+                .on_hover_text("Refresh workspace root")
+                .clicked()
+            {
                 root.refresh();
             }
         });

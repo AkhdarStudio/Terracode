@@ -6,7 +6,8 @@ use crate::editor::Editor;
 use crate::explorer::Explorer;
 use crate::theme::{ThemeMode, ThemeSystem};
 
-const DARK_HEADER_LOGO: &[u8] = include_bytes!("../assets/branding/brackets-logo-dark-transparent.svg");
+const DARK_HEADER_LOGO: &[u8] =
+    include_bytes!("../assets/branding/brackets-logo-dark-transparent.svg");
 const LIGHT_HEADER_LOGO: &[u8] = include_bytes!("../assets/branding/brackets-logo-light-cream.svg");
 const WELCOME_LOGO: &[u8] = include_bytes!("../assets/branding/brackets-logo-light-cream.svg");
 
@@ -75,7 +76,12 @@ impl TerracodeApp {
                         egui::Image::from_bytes(uri, bytes)
                             .fit_to_exact_size(egui::vec2(28.0, 28.0)),
                     );
-                    ui.label(RichText::new("Terracode").size(17.0).strong().color(palette.text));
+                    ui.label(
+                        RichText::new("Terracode")
+                            .size(17.0)
+                            .strong()
+                            .color(palette.text),
+                    );
                     ui.add_space(14.0);
                     ui.separator();
                     ui.add_space(4.0);
@@ -133,8 +139,17 @@ impl TerracodeApp {
             )
             .show(ctx, |ui| {
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new("EXPLORER").size(11.0).strong().color(palette.muted));
-                    if ui.small_button("+").on_hover_text("Open workspace folder").clicked() {
+                    ui.label(
+                        RichText::new("EXPLORER")
+                            .size(11.0)
+                            .strong()
+                            .color(palette.muted),
+                    );
+                    if ui
+                        .small_button("+")
+                        .on_hover_text("Open workspace folder")
+                        .clicked()
+                    {
                         should_open_workspace = true;
                     }
                 });
@@ -171,8 +186,7 @@ impl TerracodeApp {
             ui.heading(RichText::new("Welcome to Terracode").color(palette.text));
             ui.add_space(6.0);
             ui.label(
-                RichText::new("A warm, focused space for your next idea.")
-                    .color(palette.muted),
+                RichText::new("A warm, focused space for your next idea.").color(palette.muted),
             );
             ui.add_space(24.0);
             if ui.button("Open Folder").clicked() {
@@ -262,4 +276,3 @@ impl eframe::App for TerracodeApp {
             });
     }
 }
-
