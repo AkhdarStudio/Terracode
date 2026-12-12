@@ -43,19 +43,22 @@
 
 ## Phase 2: Productivity & Search
 
-> Implementation is in progress across `src/search.rs`, `src/editor.rs`, `src/theme.rs`, `src/app.rs`, and `src/i18n.rs`. CI (`cargo check`, `cargo test`, and formatting) and interactive smoke tests are still pending; the local sandbox has no Rust toolchain, and native UI testing is unavailable here.
+> Implementation and automated verification are complete on commit `1722bd3`; GitHub Actions run [48949838537](https://github.com/AkhdarStudio/Terracode/actions/runs/48949838537) passed `cargo check`, `cargo test`, and formatting. Native UI/visual smoke tests remain pending because this sandbox has no desktop runtime.
 
-- [ ] Implement in-file Find (`Ctrl+F`) in `src/search.rs`, including next/previous navigation, match count, and clear empty/no-match states.
-- [ ] Add Replace (`Ctrl+H`) with replace-one and replace-all actions that preserve document dirty-state tracking.
-- [ ] Render search matches with a warm terracotta highlight that remains legible in both themes and does not obscure the selection/caret.
-- [ ] Implement a Quick File Switcher (`Ctrl+P`) that fuzzy-searches known workspace files and opens the selected result in a tab.
-- [ ] Keep quick switching responsive on larger workspaces; avoid blocking the UI thread during expensive traversal/search work.
-- [ ] Add editor auto-closing for paired brackets and quotes, with correct handling of selections, backspace, and existing closing characters.
-- [ ] Wrap a non-empty selection with the matching bracket/quote pair and keep the selected text selected; cover all opening pairs with unit tests.
-- [ ] Add smart indentation for new lines and closing braces; preserve indentation predictably on paste and undo.
-- [ ] Establish English/Arabic localization in `src/i18n.rs`, including the bundled Arabic font fallback, RTL localized bars/dialogs, and LTR code/path surfaces.
-- [ ] Verify keyboard shortcuts do not conflict with native text editing or platform conventions; provide discoverable labels/help.
-- [ ] Run `cargo fmt --check` and `cargo check`; smoke-test search, replace, switcher, bracket pairing, and indentation before checking off the phase.
+- [x] Implement in-file Find (`Ctrl+F`) in `src/search.rs`, including next/previous navigation, match count, and clear empty/no-match states; matcher/navigation tests pass in CI.
+- [x] Add Replace (`Ctrl+H`) with replace-one and replace-all actions that preserve document dirty-state tracking; replacement logic and editor integration pass CI.
+- [ ] Visually verify the terracotta match highlight remains legible in both themes and does not obscure the selection/caret (native UI smoke test pending).
+- [x] Implement a Quick File Switcher (`Ctrl+P`) that fuzzy-searches workspace files and opens a selected result in a tab; fuzzy ranking and exclusion tests pass in CI.
+- [x] Keep quick switching responsive by moving workspace traversal and fuzzy scoring off the UI thread.
+- [x] Add editor auto-closing for paired brackets and quotes, including selection wrapping, backspace pair deletion, and skipping existing closing characters; unit tests pass in CI.
+- [x] Wrap a non-empty selection with its matching bracket/quote pair and keep the selected text selected; tests cover `()`, `[]`, `{}`, `""`, and `''`.
+- [x] Add smart indentation after `{`/`:` and dedent closing braces; unit tests pass in CI.
+- [ ] Verify smart-indentation behavior remains predictable with paste and undo (interactive test pending).
+- [x] Establish English/Arabic localization in `src/i18n.rs`, including the bundled Arabic font fallback, RTL localized bars/dialogs, and LTR code/path surfaces.
+- [ ] Visually smoke-test Arabic glyph fallback, RTL layout, and LTR code/path behavior (native UI unavailable in this sandbox).
+- [ ] Verify keyboard shortcuts do not conflict with native text editing or platform conventions (interactive test pending; discoverable labels/help are implemented).
+- [x] Run `cargo fmt --check`, `cargo check`, and `cargo test`; GitHub Actions run `48949838537` passed all three.
+- [ ] Smoke-test search, replace, switcher, bracket pairing, indentation, English/Arabic font fallback, and both themes before closing the phase.
 
 ## Phase 3: Integrated Terminal & Workspace Tools
 
