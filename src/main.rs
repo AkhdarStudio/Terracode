@@ -28,7 +28,7 @@ fn main() -> eframe::Result<()> {
     };
 
     eframe::run_native(
-        i18n::tr(i18n::Language::English, i18n::Text::AppTitle),
+        &i18n::tr(i18n::Language::English, i18n::Text::AppTitle),
         options,
         Box::new(|creation_context| Ok(Box::new(app::TerracodeApp::new(creation_context)))),
     )

@@ -72,7 +72,7 @@ impl TerracodeApp {
 
         egui::TopBottomPanel::top("terracode-header")
             .exact_height(34.0)
-            .frame(egui::Frame::new().fill(palette.top_bar).stroke(Stroke::new(1.0, palette.border)).inner_margin(egui::Margin::symmetric(8, 2)))
+            .frame(egui::Frame::new().fill(palette.top_bar).stroke(Stroke::new(1.0_f32, palette.border)).inner_margin(egui::Margin::symmetric(8, 2)))
             .show(ctx, |ui| {
                 ui.spacing_mut().button_padding = egui::vec2(6.0, 3.0);
                 ui.with_layout(self.language.layout(Align::Center), |ui| {
@@ -127,7 +127,7 @@ impl TerracodeApp {
         egui::SidePanel::left("terracode-activity-rail")
             .exact_width(44.0)
             .resizable(false)
-            .frame(egui::Frame::new().fill(palette.top_bar).stroke(Stroke::new(1.0, palette.border)).inner_margin(egui::Margin::symmetric(5, 8)))
+            .frame(egui::Frame::new().fill(palette.top_bar).stroke(Stroke::new(1.0_f32, palette.border)).inner_margin(egui::Margin::symmetric(5, 8)))
             .show(ctx, |ui| {
                 ui.vertical_centered(|ui| {
                     if crate::icons::button(ui, "folder-open", &i18n::tr(self.language, Text::Explorer), palette.accent, 19.0).clicked() { open_workspace = true; }

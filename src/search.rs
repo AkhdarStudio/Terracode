@@ -67,7 +67,7 @@ impl FindReplace {
 
         egui::Frame::new()
             .fill(palette.elevated)
-            .stroke(egui::Stroke::new(1.0, palette.border))
+            .stroke(egui::Stroke::new(1.0_f32, palette.border))
             .inner_margin(egui::Margin::symmetric(10, 8))
             .show(ui, |ui| {
                 ui.with_layout(language.layout(egui::Align::Center), |ui| {
@@ -333,7 +333,7 @@ impl QuickFileSwitcher {
             .frame(
                 egui::Frame::new()
                     .fill(palette.elevated)
-                    .stroke(egui::Stroke::new(1.0, palette.border))
+                    .stroke(egui::Stroke::new(1.0_f32, palette.border))
                     .inner_margin(egui::Margin::same(14)),
             )
             .show(ctx, |ui| {
