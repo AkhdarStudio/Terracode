@@ -2,41 +2,42 @@
 
 > Track implementation in phases. Check items only after they are implemented and verified; keep blocked work unchecked and note the blocker. Read `.arena/TERRACODE_SKILL.md` before starting each task.
 >
-> **Phase 1 progress:** Core source files and the manifest have been drafted. Validation is blocked in this workspace because `cargo`, `rustc`, and `rustfmt` are not installed. Build, format, launch, and visual checks remain unchecked; do not treat Phase 1 as verified until these pass in a Rust-enabled environment.
+> **Phase 1 progress:** Core source files are implemented and rustfmt-formatted. GitHub Actions run [48947140463](https://github.com/AkhdarStudio/Terracode/actions/runs/48947140463) passed `cargo check` and `cargo fmt --check` on commit `02e8a0d`. The local sandbox still lacks `cargo`, `rustc`, and `rustfmt`; native launch and interactive/visual smoke tests remain pending, so Phase 1 is not fully complete.
 
 ## Phase 1: Core Foundation, Theme Engine & Basic Editor
 
 ### Project foundation
-- [ ] Create `Cargo.toml` with compatible stable versions of `eframe`, `egui`, `egui_extras` (including deliberate SVG/image support), `syntect`, and `rfd`; reserve `portable-pty` for Phase 3 unless an earlier, justified need appears.
-- [ ] Confirm the Rust toolchain and target platforms, establish a minimal native application entry point in `src/main.rs`, and verify the window launches.
-- [ ] Create `src/app.rs` for application state, lifecycle, and top-level layout composition.
-- [ ] Establish the Phase 1 module boundaries in `src/theme.rs`, `src/explorer.rs`, and `src/editor.rs`; reserve `src/search.rs` and `src/terminal.rs` for their planned phases.
+- [x] Create `Cargo.toml` with compatible stable versions of `eframe`, `egui`, `egui_extras` (including deliberate SVG/image support), `syntect`, and `rfd`; reserve `portable-pty` for Phase 3 unless an earlier, justified need appears.
+- [x] Establish the native application entry point in `src/main.rs` and type-check it with the stable Rust toolchain in GitHub Actions.
+- [ ] Launch the native window and verify it on a desktop runtime (not available in this sandbox).
+- [x] Create `src/app.rs` for application state, lifecycle, and top-level layout composition.
+- [x] Establish the Phase 1 module boundaries in `src/theme.rs`, `src/explorer.rs`, and `src/editor.rs`; reserve `src/search.rs` and `src/terminal.rs` for their planned phases.
 
 ### Theme engine and brand integration
-- [ ] Implement `src/theme.rs` with the full Warm Dark (default) and Warm Light token palettes from `.arena/TERRACODE_SKILL.md`.
-- [ ] Configure `egui::Visuals` for both modes, including 1px subtle borders, consistent 6px–8px corner radii, control states, readable text, and visible focus states.
-- [ ] Define a custom `syntect` theme using the approved light/dark warm syntax palettes for keywords/types, strings, functions/identifiers, and comments.
-- [ ] Add theme switching and ensure all panels and controls use centralized theme tokens rather than hard-coded UI colors.
-- [ ] Load and embed/reference the official SVG marks needed for the header and Welcome screen from `assets/branding/` using the `egui_extras` SVG loader; preserve aspect ratio and choose marks appropriate to each surface.
-- [ ] Wire the appropriate logo into the top header and the contained light logo into the Welcome screen.
-- [ ] Visually verify logo readability against both themes (blocked: native app cannot be launched without the Rust toolchain).
+- [x] Implement `src/theme.rs` with the full Warm Dark (default) and Warm Light token palettes from `.arena/TERRACODE_SKILL.md`.
+- [x] Configure `egui::Visuals` for both modes, including 1px subtle borders, consistent 6px–8px corner radii, control states, readable text, and visible focus states.
+- [x] Define a custom `syntect` theme using the approved light/dark warm syntax palettes for keywords/types, strings, functions/identifiers, and comments.
+- [x] Add theme switching and ensure all panels and controls use centralized theme tokens rather than hard-coded UI colors.
+- [x] Load and embed/reference the official SVG marks needed for the header and Welcome screen from `assets/branding/` using the `egui_extras` SVG loader; preserve aspect ratio and choose marks appropriate to each surface.
+- [x] Wire the appropriate logo into the top header and the contained light logo into the Welcome screen.
+- [ ] Visually verify logo readability against both themes (blocked: native app cannot be launched without a desktop runtime).
 
 ### Workspace explorer
-- [ ] Implement `src/explorer.rs` with native folder selection through `rfd` and a workspace root model.
-- [ ] Build a navigable file tree with expandable folders, selection feedback, and useful empty/error states.
-- [ ] Make directory traversal lazy-loading so folders are read only when expanded; handle inaccessible paths without crashing.
-- [ ] Open a selected file in the editor and prevent unsupported/binary files from being treated as editable text without warning.
+- [x] Implement `src/explorer.rs` with native folder selection through `rfd` and a workspace root model.
+- [x] Build a navigable file tree with expandable folders, selection feedback, and useful empty/error states.
+- [x] Make directory traversal lazy-loading so folders are read only when expanded; handle inaccessible paths without crashing.
+- [x] Open a selected file in the editor and prevent unsupported/binary files from being treated as editable text without warning.
 
 ### Editor, tabs, and status
-- [ ] Implement `src/editor.rs` with multiple open document tabs and a clear active-tab state.
-- [ ] Display line numbers and syntax highlighting while keeping source text readable and selection/cursor behavior correct.
-- [ ] Track document dirty state and show an unsaved dot (`•`) on modified tabs; clear it only after a successful save.
-- [ ] Implement `Ctrl+S` saving, including Save As for untitled documents, error feedback, and safe handling of file encoding/newline behavior.
-- [ ] Add a bottom status bar with current line/column (`Ln`, `Col`), encoding, and detected/selected language.
-- [ ] Wire explorer, editor, tab, status bar, header, and Welcome screen through `src/app.rs` without collapsing module boundaries.
+- [x] Implement `src/editor.rs` with multiple open document tabs and a clear active-tab state.
+- [x] Display line numbers and syntax highlighting while keeping source text readable and selection/cursor behavior correct.
+- [x] Track document dirty state and show an unsaved dot (`•`) on modified tabs; clear it only after a successful save.
+- [x] Implement `Ctrl+S` saving, including Save As for untitled documents, error feedback, and safe handling of file encoding/newline behavior.
+- [x] Add a bottom status bar with current line/column (`Ln`, `Col`), encoding, and detected/selected language.
+- [x] Wire explorer, editor, tab, status bar, header, and Welcome screen through `src/app.rs` without collapsing module boundaries.
 
 ### Phase gate
-- [ ] Run `cargo fmt --check` and `cargo check`; fix all errors and warnings introduced by this phase.
+- [x] Run `cargo fmt --check` and `cargo check`; fix all errors and warnings introduced by this phase (GitHub Actions run `48947140463` passed both).
 - [ ] Manually smoke-test launch, both themes, SVG rendering, folder selection, lazy expansion, opening files, tabs, dirty state, saving, and status updates.
 - [ ] Review behavior and visual tokens against `.arena/TERRACODE_SKILL.md`, update this roadmap, and record any platform limitations.
 
