@@ -11,3 +11,6 @@ eframe = { version = "0.31", default-features = false, features = ["default_font
 egui_extras = { version = "0.31", default-features = false, features = ["svg"] }
 syntect = "5.2"
 rfd = "0.15"
+autonomo-arabic-reshaper = "1.0"
+unicode-bidi = "0.3"
+image = { version = "0.25", default-features = false, features = ["png"] }

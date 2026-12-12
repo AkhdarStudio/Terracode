@@ -21,13 +21,6 @@ impl Language {
         matches!(self, Self::Arabic)
     }
 
-    pub fn toggle_label(self) -> &'static str {
-        match self {
-            Self::English => "عربي",
-            Self::Arabic => "EN",
-        }
-    }
-
     pub fn layout(self, cross_align: Align) -> Layout {
         if self.is_rtl() {
             Layout::right_to_left(cross_align)
@@ -112,8 +105,8 @@ pub fn text(language: Language, key: Text) -> &'static str {
             LineColumn => "Ln {line}, Col {column}",
             Utf8 => "UTF-8",
             PlainText => "Plain Text",
-            ThemeLight => "☼ Light",
-            ThemeDark => "◐ Dark",
+            ThemeLight => "Light theme",
+            ThemeDark => "Dark theme",
             SwitchLanguage => "Switch language",
             FindHint => "Find · Ctrl+F",
             ReplaceHint => "Replace · Ctrl+H",
@@ -162,8 +155,8 @@ pub fn text(language: Language, key: Text) -> &'static str {
             LineColumn => "السطر {line}، العمود {column}",
             Utf8 => "UTF-8",
             PlainText => "نص عادي",
-            ThemeLight => "☼ فاتح",
-            ThemeDark => "◐ داكن",
+            ThemeLight => "المظهر الفاتح",
+            ThemeDark => "المظهر الداكن",
             SwitchLanguage => "تغيير اللغة",
             FindHint => "بحث · Ctrl+F",
             ReplaceHint => "استبدال · Ctrl+H",
@@ -197,12 +190,41 @@ pub fn text(language: Language, key: Text) -> &'static str {
     }
 }
 
+/// Shape Arabic presentation forms and reorder bidirectional text for egui's LTR text renderer.
+/// The logical source text is never modified; only UI labels use this presentation string.
+pub fn shape_text(_language: Language, value: &str) -> String {
+    if !autonomo_arabic_reshaper::contains_arabic_letters(value) {
+        return value.to_owned();
+    }
+
+    value
+        .split_inclusive('\n')
+        .map(|line| {
+            let (content, newline) = line.strip_suffix('\n').map_or((line, ""), |s| (s, "\n"));
+            let shaped = autonomo_arabic_reshaper::apply_arabic_shaping(content);
+            let bidi = unicode_bidi::BidiInfo::new(&shaped, None);
+            let mut visual = String::with_capacity(shaped.len());
+            for paragraph in &bidi.paragraphs {
+                visual.push_str(&bidi.reorder_line(paragraph, paragraph.range.clone()));
+            }
+            visual.push_str(newline);
+            visual
+        })
+        .collect()
+}
+
+/// Translate and shape a UI label before rendering.
+pub fn tr(language: Language, key: Text) -> String {
+    shape_text(language, text(language, key))
+}
+
 pub fn format(language: Language, key: Text, values: &[(&str, &str)]) -> String {
-    values
+    let rendered = values
         .iter()
         .fold(text(language, key).to_owned(), |message, (name, value)| {
             message.replace(&format!("{{{name}}}"), value)
-        })
+        });
+    shape_text(language, &rendered)
 }
 
 pub fn install_fonts(ctx: &egui::Context) {
@@ -242,7 +264,7 @@ pub fn match_count(language: Language, position: usize, count: usize) -> String 
 
 #[cfg(test)]
 mod tests {
-    use super::{format, text, Language, Text};
+    use super::{format, shape_text, text, Language, Text};
 
     #[test]
     fn english_is_the_default_and_language_can_toggle() {
@@ -258,10 +280,17 @@ mod tests {
 
     #[test]
     fn translations_interpolate_dynamic_values() {
-        assert_eq!(
-            format(Language::Arabic, Text::WorkspacePath, &[("path", "/tmp/project")]),
-            "مساحة العمل: /tmp/project",
-        );
+        let formatted = format(Language::Arabic, Text::WorkspacePath, &[("path", "/tmp/project")]);
+        assert!(formatted.contains("/tmp/project"));
+        assert!(formatted.chars().any(|character| ('\u{FE70}'..='\u{FEFF}').contains(&character)));
         assert_eq!(text(Language::Arabic, Text::OpenFolder), "فتح مجلد");
+    }
+
+    #[test]
+    fn shaping_keeps_ltr_paths_in_mixed_arabic_text_readable() {
+        let mixed = shape_text(Language::Arabic, "افتح src/main.rs الآن");
+        assert!(mixed.contains("src/main.rs"));
+        assert!(mixed.chars().any(|character| ('\u{FE70}'..='\u{FEFF}').contains(&character)));
+        assert_eq!(shape_text(Language::English, "src/main.rs"), "src/main.rs");
     }
 }

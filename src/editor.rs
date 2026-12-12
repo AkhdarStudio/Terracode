@@ -186,11 +186,24 @@ impl Editor {
         }
 
         self.show_tabs(ui, theme.palette(), language);
+        let palette = theme.palette();
+        ui.allocate_ui(egui::vec2(ui.available_width(), 24.0), |ui| {
+            ui.with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
+                ui.add_space(10.0);
+                ui.label(RichText::new(i18n::tr(language, Text::Workspace)).small().color(palette.muted));
+                if let Some(path) = self.active_path() {
+                    ui.label(RichText::new("›").small().color(palette.muted));
+                    ui.label(RichText::new(path.display().to_string()).small().color(palette.muted));
+                } else if let Some(title) = self.active.and_then(|index| self.documents.get(index)).map(|document| document.title.as_str()) {
+                    ui.label(RichText::new(i18n::shape_text(language, title)).small().color(palette.muted));
+                }
+            });
+        });
         if let Some(notice) = self.notice {
             ui.add_space(4.0);
             ui.with_layout(language.layout(Align::Center), |ui| {
                 ui.label(
-                    RichText::new(i18n::text(language, notice.text()))
+                    RichText::new(i18n::tr(language, notice.text()))
                         .small()
                         .color(theme.palette().muted),
                 );
@@ -415,13 +428,14 @@ impl Editor {
         egui::Frame::new()
             .fill(palette.top_bar)
             .stroke(egui::Stroke::new(1.0_f32, palette.border))
-            .inner_margin(egui::Margin::symmetric(8, 6))
+            .inner_margin(egui::Margin::symmetric(8, 4))
             .show(ui, |ui| {
+                ui.set_min_height(28.0);
                 ui.with_layout(language.layout(Align::Center), |ui| {
                         for (index, document) in self.documents.iter().enumerate() {
                             let selected = self.active == Some(index);
                             let base_title = if document.title.is_empty() {
-                                i18n::text(language, Text::Untitled).to_owned()
+                                i18n::tr(language, Text::Untitled).to_owned()
                             } else {
                                 document.title.clone()
                             };
@@ -434,7 +448,7 @@ impl Editor {
                                 .with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
                                     ui.selectable_label(
                                         selected,
-                                        RichText::new(title).color(if selected {
+                                        RichText::new(i18n::shape_text(language, &title)).color(if selected {
                                             palette.text
                                         } else {
                                             palette.muted
@@ -445,17 +459,15 @@ impl Editor {
                             if response.clicked() {
                                 activate = Some(index);
                             }
-                            if ui
-                                .small_button("×")
-                                .on_hover_text(i18n::text(language, Text::CloseTab))
+                            if ui.add_sized([22.0, 22.0], egui::Button::image(crate::icons::image("x", palette.muted, 13.0)))
+                                .on_hover_text(i18n::tr(language, Text::CloseTab))
                                 .clicked()
                             {
                                 close = Some(index);
                             }
                         }
-                        if ui
-                            .button("+")
-                            .on_hover_text(i18n::text(language, Text::NewFileShortcut))
+                        if ui.add_sized([24.0, 24.0], egui::Button::image(crate::icons::image("file-plus", palette.muted, 15.0)))
+                            .on_hover_text(i18n::tr(language, Text::NewFileShortcut))
                             .clicked()
                         {
                             create = true;

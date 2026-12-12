@@ -219,7 +219,7 @@ impl ThemeSystem {
         extension
             .and_then(|ext| self.syntax_set.find_syntax_by_extension(ext))
             .map(|syntax| syntax.name.clone())
-            .unwrap_or_else(|| i18n::text(language, Text::PlainText).to_owned())
+            .unwrap_or_else(|| i18n::tr(language, Text::PlainText).to_owned())
     }
 }
 

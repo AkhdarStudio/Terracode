@@ -52,16 +52,12 @@ impl Explorer {
 
         ui.with_layout(language.layout(egui::Align::Center), |ui| {
                 ui.label(
-                    RichText::new(i18n::text(language, Text::Workspace))
+                    RichText::new(i18n::tr(language, Text::Workspace))
                         .size(11.0)
                         .strong()
                         .color(palette.muted),
                 );
-                if ui
-                    .small_button("↻")
-                    .on_hover_text(i18n::text(language, Text::RefreshWorkspace))
-                    .clicked()
-                {
+                if crate::icons::button(ui, "refresh-cw", &i18n::tr(language, Text::RefreshWorkspace), palette.muted, 15.0).clicked() {
                     root.refresh();
                 }
         });
@@ -173,7 +169,9 @@ fn show_node(
 ) -> Option<PathBuf> {
     if node.is_directory {
         let id = node.path.to_string_lossy().to_string();
-        let response = egui::CollapsingHeader::new(RichText::new(&node.name).size(13.0))
+        let response = ui.horizontal(|ui| {
+            ui.add(crate::icons::image("folder", ui.visuals().text_color(), 14.0));
+            egui::CollapsingHeader::new(RichText::new(i18n::shape_text(language, &node.name)).size(13.0))
             .id_salt(id)
             .show(ui, |ui| {
                 node.load_children();
@@ -198,16 +196,20 @@ fn show_node(
                     }
                 }
                 None
-            });
-        response.body_returned.flatten()
+            })
+        });
+        response.inner.body_returned.flatten()
     } else {
         let is_selected = selected.as_ref() == Some(&node.path);
-        let response = ui.selectable_label(is_selected, RichText::new(&node.name).size(13.0));
-        if response.clicked() {
-            *selected = Some(node.path.clone());
-            Some(node.path.clone())
-        } else {
-            None
-        }
+        ui.horizontal(|ui| {
+            ui.add(crate::icons::image("code-xml", ui.visuals().text_color(), 14.0));
+            let response = ui.selectable_label(is_selected, RichText::new(i18n::shape_text(language, &node.name)).size(13.0));
+            if response.clicked() {
+                *selected = Some(node.path.clone());
+                Some(node.path.clone())
+            } else {
+                None
+            }
+        }).inner
     }
 }

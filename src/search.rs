@@ -76,7 +76,7 @@ impl FindReplace {
                         |ui| ui.add(
                             egui::TextEdit::singleline(&mut self.query)
                                 .id(Id::new("terracode-find-query"))
-                                .hint_text(i18n::text(language, Text::FindHint))
+                                .hint_text(i18n::tr(language, Text::FindHint))
                                 .desired_width(220.0),
                         ),
                     ).inner;
@@ -86,8 +86,8 @@ impl FindReplace {
                     }
                     query_changed = query_response.changed();
                     if ui
-                        .selectable_label(self.case_sensitive, i18n::text(language, Text::MatchCaseToggle))
-                        .on_hover_text(i18n::text(language, Text::MatchCase))
+                        .selectable_label(self.case_sensitive, i18n::tr(language, Text::MatchCaseToggle))
+                        .on_hover_text(i18n::tr(language, Text::MatchCase))
                         .clicked()
                     {
                         self.case_sensitive = !self.case_sensitive;
@@ -106,42 +106,36 @@ impl FindReplace {
                     );
                     if self.query.is_empty() {
                         ui.label(
-                            RichText::new(i18n::text(language, Text::TypeToFind))
+                            RichText::new(i18n::tr(language, Text::TypeToFind))
                                 .small()
                                 .color(palette.muted),
                         );
                     } else if count == 0 {
                         ui.label(
-                            RichText::new(i18n::text(language, Text::NoResults))
+                            RichText::new(i18n::tr(language, Text::NoResults))
                                 .small()
                                 .color(palette.muted),
                         );
                     }
-                    previous = ui
-                        .small_button("↑")
-                        .on_hover_text(i18n::text(language, Text::PreviousMatch))
-                        .clicked();
-                    next = ui
-                        .small_button("↓")
-                        .on_hover_text(i18n::text(language, Text::NextMatch))
-                        .clicked();
+                    previous = ui.add_sized([24.0, 24.0], egui::Button::image(crate::icons::image("arrow-up", palette.muted, 14.0)))
+                        .on_hover_text(i18n::tr(language, Text::PreviousMatch)).clicked();
+                    next = ui.add_sized([24.0, 24.0], egui::Button::image(crate::icons::image("arrow-down", palette.muted, 14.0)))
+                        .on_hover_text(i18n::tr(language, Text::NextMatch)).clicked();
 
                     if self.replace_visible {
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                             ui.add(
                                 egui::TextEdit::singleline(&mut self.replacement)
                                     .id(Id::new("terracode-replace-value"))
-                                    .hint_text(i18n::text(language, Text::ReplaceHint))
+                                    .hint_text(i18n::tr(language, Text::ReplaceHint))
                                     .desired_width(180.0),
                             );
                         });
-                        replace_one = ui.button(i18n::text(language, Text::ReplaceOne)).clicked();
-                        replace_all = ui.button(i18n::text(language, Text::ReplaceAll)).clicked();
+                        replace_one = ui.button(i18n::tr(language, Text::ReplaceOne)).clicked();
+                        replace_all = ui.button(i18n::tr(language, Text::ReplaceAll)).clicked();
                     }
-                    close = ui
-                        .small_button("×")
-                        .on_hover_text(i18n::text(language, Text::CloseFind))
-                        .clicked();
+                    close = ui.add_sized([24.0, 24.0], egui::Button::image(crate::icons::image("x", palette.muted, 14.0)))
+                        .on_hover_text(i18n::tr(language, Text::CloseFind)).clicked();
                 });
             });
 
@@ -330,7 +324,7 @@ impl QuickFileSwitcher {
         }
 
         let mut chosen = None;
-        egui::Window::new(i18n::text(language, Text::QuickOpen))
+        egui::Window::new(i18n::tr(language, Text::QuickOpen))
             .id(Id::new("terracode-quick-file-switcher"))
             .anchor(Align2::CENTER_CENTER, Vec2::ZERO)
             .collapsible(false)
@@ -346,7 +340,7 @@ impl QuickFileSwitcher {
                 ui.vertical(|ui| {
                     ui.with_layout(language.layout(egui::Align::Center), |ui| {
                         ui.label(
-                            RichText::new(i18n::text(language, Text::QuickOpen))
+                            RichText::new(i18n::tr(language, Text::QuickOpen))
                                 .small()
                                 .strong()
                                 .color(palette.muted),
@@ -359,7 +353,7 @@ impl QuickFileSwitcher {
                                 ui.add(
                                     egui::TextEdit::singleline(&mut self.query)
                                         .id(Id::new("terracode-quick-open-query"))
-                                        .hint_text(i18n::text(language, Text::SearchFiles))
+                                        .hint_text(i18n::tr(language, Text::SearchFiles))
                                         .desired_width(560.0),
                                 )
                             },
@@ -377,21 +371,21 @@ impl QuickFileSwitcher {
                     if self.loading {
                         ui.with_layout(language.layout(egui::Align::Center), |ui| {
                             ui.label(
-                                RichText::new(i18n::text(language, Text::IndexingWorkspace))
+                                RichText::new(i18n::tr(language, Text::IndexingWorkspace))
                                     .color(palette.muted),
                             );
                         });
                     } else if self.root.is_none() {
                         ui.with_layout(language.layout(egui::Align::Center), |ui| {
                             ui.label(
-                                RichText::new(i18n::text(language, Text::OpenWorkspaceFirst))
+                                RichText::new(i18n::tr(language, Text::OpenWorkspaceFirst))
                                     .color(palette.muted),
                             );
                         });
                     } else if self.results.is_empty() {
                         ui.with_layout(language.layout(egui::Align::Center), |ui| {
                             ui.label(
-                                RichText::new(i18n::text(language, Text::NoMatchingFiles))
+                                RichText::new(i18n::tr(language, Text::NoMatchingFiles))
                                     .color(palette.muted),
                             );
                         });
@@ -410,7 +404,7 @@ impl QuickFileSwitcher {
                                         |ui| {
                                             ui.selectable_label(
                                                 is_selected,
-                                                label.display().to_string(),
+                                                i18n::shape_text(language, &label.display().to_string()),
                                             )
                                         },
                                     )
@@ -422,7 +416,7 @@ impl QuickFileSwitcher {
                         });
                         ui.with_layout(language.layout(egui::Align::Center), |ui| {
                             ui.label(
-                                RichText::new(i18n::text(language, Text::NavigateOpenClose))
+                                RichText::new(i18n::tr(language, Text::NavigateOpenClose))
                                     .small()
                                     .color(palette.muted),
                             );
