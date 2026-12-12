@@ -21,6 +21,7 @@ pub struct TerracodeApp {
     command_palette_query: String,
     command_palette_focus: bool,
     explorer_visible: bool,
+    bottom_panel_open: bool,
 }
 
 impl TerracodeApp {
@@ -40,6 +41,7 @@ impl TerracodeApp {
             command_palette_query: String::new(),
             command_palette_focus: true,
             explorer_visible: true,
+            bottom_panel_open: false,
         }
     }
 
@@ -74,6 +76,7 @@ impl TerracodeApp {
         let mut toggle_theme = false;
         let mut toggle_language = false;
         let mut toggle_palette = false;
+        let mut toggle_bottom_panel = false;
         let mut open_files = false;
 
         egui::TopBottomPanel::top("terracode-header")
@@ -82,12 +85,6 @@ impl TerracodeApp {
             .show(ctx, |ui| {
                 ui.spacing_mut().button_padding = egui::vec2(5.0, 2.0);
                 ui.with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
-                    for color in [palette.accent, palette.text, palette.muted] {
-                        let (rect, _) = ui.allocate_exact_size(egui::vec2(12.0, 12.0), egui::Sense::hover());
-                        ui.painter().circle_filled(rect.center(), 6.0, color);
-                        ui.add_space(8.0);
-                    }
-                    ui.add_space(8.0);
                     ui.add(egui::Image::from_bytes("bytes://terracode/title-mark.svg", HEADER_LOGO).fit_to_exact_size(egui::vec2(20.0, 20.0)));
                     ui.label(RichText::new(i18n::tr(self.language, Text::AppTitle)).size(12.0).strong().color(palette.text));
                     ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
@@ -105,6 +102,9 @@ impl TerracodeApp {
                         if crate::icons::button(ui, "search", &i18n::tr(self.language, Text::QuickOpen), palette.muted, 15.0).clicked() {
                             open_files = true;
                         }
+                        if crate::icons::button(ui, "terminal", &i18n::tr(self.language, Text::Terminal), palette.muted, 15.0).clicked() {
+                            toggle_bottom_panel = true;
+                        }
                         if crate::icons::button(ui, "command", &i18n::tr(self.language, Text::ShowRunCommands), palette.muted, 15.0).clicked() {
                             toggle_palette = true;
                         }
@@ -113,6 +113,7 @@ impl TerracodeApp {
             });
 
         if toggle_explorer { self.explorer_visible = !self.explorer_visible; }
+        if toggle_bottom_panel { self.bottom_panel_open = !self.bottom_panel_open; }
         if open_files { self.quick_switcher.open(self.explorer.root_path().map(PathBuf::from)); }
         if toggle_palette {
             self.command_palette_open = !self.command_palette_open;
@@ -333,8 +334,12 @@ class CodiconInspectorPanel {
             });
     }
 
-    fn show_bottom_panel(&self, ctx: &egui::Context) {
+    fn show_bottom_panel(&mut self, ctx: &egui::Context) {
+        if !self.bottom_panel_open {
+            return;
+        }
         let palette = self.theme.palette();
+        let mut close_panel = false;
         egui::TopBottomPanel::bottom("terracode-bottom-panel")
             .exact_height(202.0)
             .frame(egui::Frame::new().fill(palette.canvas).stroke(Stroke::new(1.0_f32, palette.border)).inner_margin(egui::Margin::symmetric(12, 0)))
@@ -350,7 +355,9 @@ class CodiconInspectorPanel {
                     }
                     ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
                         crate::icons::button(ui, "ellipsis", &i18n::tr(self.language, Text::MoreCommands), palette.muted, 14.0);
-                        crate::icons::button(ui, "x", &i18n::tr(self.language, Text::ClosePanel), palette.muted, 13.0);
+                        if crate::icons::button(ui, "x", &i18n::tr(self.language, Text::ClosePanel), palette.muted, 13.0).clicked() {
+                            close_panel = true;
+                        }
                     });
                 });
                 ui.separator();
@@ -363,6 +370,9 @@ class CodiconInspectorPanel {
                     });
                 });
             });
+        if close_panel {
+            self.bottom_panel_open = false;
+        }
     }
 
     fn show_command_palette(&mut self, ctx: &egui::Context) {

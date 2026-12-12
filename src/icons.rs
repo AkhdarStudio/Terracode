@@ -25,6 +25,7 @@ pub fn image(name: &'static str, tint: Color32, size: f32) -> egui::Image<'stati
         "bug" => include_bytes!("../assets/icons/bug.svg"),
         "blocks" => include_bytes!("../assets/icons/blocks.svg"),
         "settings" => include_bytes!("../assets/icons/settings.svg"),
+        "terminal" => include_bytes!("../assets/icons/terminal.svg"),
         _ => include_bytes!("../assets/icons/code-xml.svg"),
     };
     let color = format!("#{:02x}{:02x}{:02x}", tint.r(), tint.g(), tint.b());
