@@ -164,11 +164,9 @@ impl Editor {
                         }
                     });
 
-                    let mut layouter = |ui: &egui::Ui,
-                                       text: &dyn egui::TextBuffer,
-                                       wrap_width: f32| {
+                    let mut layouter = |ui: &egui::Ui, text: &str, wrap_width: f32| {
                         let job = theme.layout_job(
-                            text.as_str(),
+                            text,
                             extension.as_deref(),
                             font_id.clone(),
                             wrap_width,
