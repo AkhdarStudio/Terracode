@@ -30,6 +30,7 @@
     "active": true,
     "targets": "all",
     "icon": [
+      "icons/icon.ico",
       "../assets/branding/window-icon.png"
     ],
     "shortDescription": "Warm bilingual desktop code editor",
